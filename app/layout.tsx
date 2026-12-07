@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import '@fontsource/barlow-condensed/700.css';
-import '@fontsource/barlow-condensed/800.css';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/archivo/wdth-italic.css';
 import './globals.css';
 import { PlayerProvider } from '@/components/PlayerProvider';
 import { THEME_BOOT_SCRIPT } from '@/lib/store';
@@ -21,7 +18,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#070B14',
+  themeColor: '#080C0A',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -49,40 +49,29 @@ function useCountUp(target: number, ms = 700) {
 }
 
 /**
- * Jauge segmentée : 6 segments = 6 séances de la semaine.
- * Le nombre de segments remplis porte l'information (lisible sans la couleur) ;
+ * Score de récupération : 6 segments = 6 séances de la semaine.
+ * Le chiffre et le nombre de segments remplis portent l'information (lisible sans la couleur) ;
  * la couleur et l'icône donnent le niveau (bon / correct / à relancer).
  */
-function RecoveryGauge({ score }: { score: number }) {
+function RecoveryScore({ score }: { score: number }) {
   const shown = useCountUp(score);
   const { level, label } = recoveryLevel(score);
-  const cx = 110;
-  const cy = 104;
-  const r = 86;
-  const gap = 4; // degrés entre segments
-  const seg = (180 - gap * (SESSIONS_PER_WEEK - 1)) / SESSIONS_PER_WEEK;
-  const arc = (a0: number, a1: number) => {
-    const p = (a: number) => [cx - r * Math.cos((a * Math.PI) / 180), cy - r * Math.sin((a * Math.PI) / 180)];
-    const [x0, y0] = p(a0);
-    const [x1, y1] = p(a1);
-    return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
-  };
   return (
-    <div className={`gauge gauge--${level}`} role="meter" aria-label="Récupération de la semaine" aria-valuemin={0} aria-valuemax={SESSIONS_PER_WEEK} aria-valuenow={score} aria-valuetext={`${score} sur 6, ${label}`}>
-      <svg viewBox="0 0 220 118" aria-hidden="true">
-        {Array.from({ length: SESSIONS_PER_WEEK }, (_, i) => {
-          const a0 = i * (seg + gap);
-          return <path key={i} d={arc(a0, a0 + seg)} className={i < shown ? 'gauge__seg gauge__seg--on' : 'gauge__seg'} style={{ transitionDelay: `${i * 60}ms` }} />;
-        })}
-      </svg>
-      <div className="gauge__center">
-        <strong>
-          {shown}
-          <small>/6</small>
-        </strong>
-        <span className="gauge__label">
+    <div className={`score score--${level}`} role="meter" aria-label="Récupération de la semaine" aria-valuemin={0} aria-valuemax={SESSIONS_PER_WEEK} aria-valuenow={score} aria-valuetext={`${score} sur ${SESSIONS_PER_WEEK}, ${label}`}>
+      <strong className="score__num" aria-hidden="true">
+        {shown}
+        <small>/{SESSIONS_PER_WEEK}</small>
+      </strong>
+      <div className="score__side" aria-hidden="true">
+        <span className="score__label">
           <Icon name={LEVEL_ICON[level]} size={14} /> {label}
         </span>
+        <p className="score__caption">Ta récupération cette semaine</p>
+        <div className="score__bars">
+          {Array.from({ length: SESSIONS_PER_WEEK }, (_, i) => (
+            <i key={i} className={i < shown ? 'on' : undefined} style={{ transitionDelay: `${i * 60}ms` }} />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -226,9 +215,8 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
     <div className="home">
       <section className="hero">
         <p className="hero__date">{formatLongDate(today)}</p>
-        <h1 className="hero__hello">Bonjour {data.profile?.firstName},</h1>
-        <p className="hero__text">aujourd'hui ta récupération est de</p>
-        <RecoveryGauge score={score} />
+        <h1 className="hero__hello">Salut {data.profile?.firstName}</h1>
+        <RecoveryScore score={score} />
         <p className="hero__note">
           {missed === 0
             ? done > 0
@@ -237,14 +225,6 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
             : `${missed} séance${missed > 1 ? 's' : ''} manquée${missed > 1 ? 's' : ''} cette semaine : chaque séance faite compte.`}
         </p>
       </section>
-
-      <div className="stats">
-        <StatTile icon="target" label="Cette semaine" value={done} unit={`/${SESSIONS_PER_WEEK}`} />
-        <StatTile icon="flame" label={streak > 1 ? 'Séances de suite' : 'Série en cours'} value={streak} />
-        <StatTile icon="bolt" label="Au total" value={data.completed.length} />
-      </div>
-
-      <Calendar data={data} />
 
       <section className={`card today${doneToday ? ' today--done' : ''}`} aria-labelledby="today-title">
         <div className="today__top">
@@ -276,6 +256,14 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
           <Icon name="play" /> {doneToday ? 'Refaire la séance' : tpl ? 'Commencer' : 'Commencer la mobilité'}
         </button>
       </section>
+
+      <div className="stats">
+        <StatTile icon="target" label="Cette semaine" value={done} unit={`/${SESSIONS_PER_WEEK}`} />
+        <StatTile icon="flame" label={streak > 1 ? 'Séances de suite' : 'Série en cours'} value={streak} />
+        <StatTile icon="bolt" label="Au total" value={data.completed.length} />
+      </div>
+
+      <Calendar data={data} />
     </div>
   );
 }

@@ -18,8 +18,8 @@ function Welcome({ onStart }: { onStart: () => void }) {
         <svg className="welcome__pitch" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice">
           <defs>
             <radialGradient id="wg" cx="50%" cy="40%" r="60%">
-              <stop offset="0" stopColor="#2f7bff" stopOpacity=".55" />
-              <stop offset="1" stopColor="#2f7bff" stopOpacity="0" />
+              <stop offset="0" stopColor="#d4ff3f" stopOpacity=".28" />
+              <stop offset="1" stopColor="#d4ff3f" stopOpacity="0" />
             </radialGradient>
           </defs>
           <rect width="360" height="260" fill="url(#wg)" />
@@ -31,7 +31,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
             <rect x="148" y="20" width="64" height="22" />
             <path d="M152 78a32 32 0 0 0 56 0" />
           </g>
-          <path className="welcome__pulse" d="M20 170h96l14-34 20 68 18-52 12 18h160" fill="none" stroke="#5b9bff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path className="welcome__pulse" d="M20 170h96l14-34 20 68 18-52 12 18h160" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <LogoMark size={84} className="welcome__mark" />
       </div>
