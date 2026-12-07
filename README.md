@@ -7,7 +7,7 @@
 1. **Mon profil joueur** : nom, prénom, âge, niveau (L1 → D5, autres), club, poste. Erreur affichée sous chaque champ manquant.
 2. **Mes entraînements et mes matchs** : jours d'entraînement (plusieurs) + jour de match habituel.
 3. **Mes disponibilités et mon matériel** : 15 / 30 / 45 min et plus, matériel (élastique, rouleau, haltères, vélo d'appartement, aucun).
-4. **Accueil** : « Bonjour …, aujourd'hui ta récupération est de X/6 » (score à 6 segments, niveau en couleur + icône + libellé), stats de la semaine, calendrier semaine / mois, séance du jour et bouton *Commencer*.
+4. **Accueil** : « Bonjour …, aujourd'hui ta récupération est de X/6 » (score à 6 segments, niveau en couleur + icône + libellé), frise de la semaine avec la séance du jour dépliée et son bouton *Commencer*, bloc « Ma semaine » avec l'historique du mois, totaux.
 
 Menu (en haut à gauche) : Accueil, Mon profil, Mes entraînements et mes matchs, Mes disponibilités et mon matériel, Réglages — chaque écran a un bouton **Enregistrer**.
 

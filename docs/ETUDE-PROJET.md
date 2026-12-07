@@ -62,9 +62,10 @@ Une app web mobile qui donne chaque jour à un footballeur amateur ou semi-pro (
 ### Accueil
 - Date du jour, puis « Bonjour … » en titre principal.
 - **Score segmenté** : gros chiffre X/6 + 6 segments obliques = 6 séances. Le nombre de segments allumés se lit sans la couleur ; la couleur et le libellé « ✓ Excellente / ! Correcte / ! À relancer » donnent le niveau. La note monte de 0 à sa valeur au chargement.
-- **Stats en rangée** : séances prévues réalisées cette semaine (une séance bonus un jour de repos ne compte pas, pour ne jamais afficher 7/6), série en cours (les jours de repos ne la cassent pas), total.
+- **Frise de la semaine** (choisie après un prototype de 3 variantes, branche `prototype/accueil`) : les 7 jours sur une ligne de touche, avec l'état de chaque séance ; la ligne d'aujourd'hui est dépliée avec la séance du jour et le bouton *Commencer*.
+- **Totaux** en pied de page : séances prévues réalisées cette semaine (une séance bonus un jour de repos ne compte pas, pour ne jamais afficher 7/6), série en cours (les jours de repos ne la cassent pas), total.
 - **Calendrier** : réalisée (✓), prévue (cercle), manquée (carton rouge), repos (chiffre grisé). Toucher un jour affiche sa séance et son état ; légende sous le calendrier.
-- L'ordre du cahier des charges est respecté : score → calendrier → séance du jour → Commencer.
+- Ordre : score → frise (séance du jour + Commencer) → bloc « Ma semaine » avec l'historique du mois. La séance du jour passe avant le calendrier, à la demande du porteur du projet, pour que l'action principale soit visible sans défiler.
 
 ### Séance
 - Aperçu : durée, format et repos ; ligne « Prépare : élastique… » ; exercices en cartes qui s'ouvrent au toucher, numéros en contour ; carton jaune « Variante ».
