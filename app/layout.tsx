@@ -18,13 +18,15 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#080C0A',
+  // pas de themeColor ici : Next réécrirait la balise à chaque navigation.
+  // La balise est posée dans <head> et suit le thème choisi (THEME_BOOT_SCRIPT puis PlayerProvider).
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr" data-theme="dark" suppressHydrationWarning>
       <head>
+        <meta name="theme-color" content="#080c0a" />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
       <body>

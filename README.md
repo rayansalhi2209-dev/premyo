@@ -7,14 +7,14 @@
 1. **Mon profil joueur** : nom, prénom, âge, niveau (L1 → D5, autres), club, poste. Erreur affichée sous chaque champ manquant.
 2. **Mes entraînements et mes matchs** : jours d'entraînement (plusieurs) + jour de match habituel.
 3. **Mes disponibilités et mon matériel** : 15 / 30 / 45 min et plus, matériel (élastique, rouleau, haltères, vélo d'appartement, aucun).
-4. **Accueil** : « Bonjour …, aujourd'hui ta récupération est de X/6 » (jauge rouge → vert), calendrier semaine / mois avec points verts, séance du jour et bouton *Commencer*.
+4. **Accueil** : « Bonjour …, aujourd'hui ta récupération est de X/6 » (score à 6 segments, niveau en couleur + icône + libellé), stats de la semaine, calendrier semaine / mois, séance du jour et bouton *Commencer*.
 
 Menu (en haut à gauche) : Accueil, Mon profil, Mes entraînements et mes matchs, Mes disponibilités et mon matériel, Réglages — chaque écran a un bouton **Enregistrer**.
 
 ## Règles métier
 
 - **Semaine type** (`lib/program.ts`, `weekPlan`) : 6 séances + 1 repos. Jour de match → *Activation*, lendemain → *Récupération post-match*, surlendemain → repos (ou premier jour suivant sans entraînement), jours d'entraînement → *Prévention* (ischios/adducteurs puis chevilles/genoux en alternance), autres jours → *Mobilité* / *Gainage*.
-- **Note de récupération** : 6/6 en début de semaine (lundi), −1 par séance prévue et non réalisée sur les jours passés (hors jours avant l'inscription). Affichée en jauge à 6 segments + libellé, lisible sans la couleur.
+- **Note de récupération** : 6/6 en début de semaine (lundi), −1 par séance prévue et non réalisée sur les jours passés (hors jours avant l'inscription). Affichée en gros chiffre + 6 segments + libellé, lisible sans la couleur.
 - **Série** : séances prévues réalisées d'affilée ; les jours de repos ne la cassent pas.
 - **Ressenti** : après chaque séance, le joueur note la difficulté (1 à 5), enregistrée par jour.
 - **Format de séance** : 6 exercices pour 15 min, 8 au-delà ; le nombre de tours s'ajuste pour coller au temps choisi.
@@ -29,6 +29,15 @@ Chaque joueur reçoit un lien du type `https://…/?j=abcd1234` (copiable dans *
 ## Étude de projet
 
 Voir [`docs/ETUDE-PROJET.md`](docs/ETUDE-PROJET.md) : audit, compétences mobilisées, ce qui a été fait, limites et prochaines étapes.
+
+## Identité visuelle « Terrain de nuit »
+
+Tokens dans `app/globals.css` (aucune couleur en dur dans les composants) :
+
+- **Couleurs** : fond noir-vert de pelouse (`--bg`), texte blanc craie, action jaune fluo chasuble (`--action`, texte noir dessus). Thème clair : papier craie, boutons encre à texte fluo.
+- **Typo** : Archivo variable (`@fontsource-variable/archivo`), titres en largeur étendue (`--display-width`).
+- **Codes du foot** : carton jaune = variante d'exercice, carton rouge = séance manquée, numéros d'exercice en contour (flocage), rond central à la craie sur la séance du jour.
+- Icônes de l'app (`app/icon.svg`, `app/apple-icon.png`, `public/icons/`) : P noir sur carré fluo.
 
 ## Structure (Next.js App Router)
 

@@ -66,7 +66,6 @@ function RecoveryScore({ score }: { score: number }) {
         <span className="score__label">
           <Icon name={LEVEL_ICON[level]} size={14} /> {label}
         </span>
-        <p className="score__caption">Ta récupération cette semaine</p>
         <div className="score__bars">
           {Array.from({ length: SESSIONS_PER_WEEK }, (_, i) => (
             <i key={i} className={i < shown ? 'on' : undefined} style={{ transitionDelay: `${i * 60}ms` }} />
@@ -215,7 +214,8 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
     <div className="home">
       <section className="hero">
         <p className="hero__date">{formatLongDate(today)}</p>
-        <h1 className="hero__hello">Salut {data.profile?.firstName}</h1>
+        <h1 className="hero__hello">Bonjour {data.profile?.firstName},</h1>
+        <p className="hero__text">aujourd'hui ta récupération est de</p>
         <RecoveryScore score={score} />
         <p className="hero__note">
           {missed === 0
@@ -226,7 +226,15 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
         </p>
       </section>
 
-      <section className={`card today${doneToday ? ' today--done' : ''}`} aria-labelledby="today-title">
+      <div className="stats">
+        <StatTile icon="target" label="Cette semaine" value={done} unit={`/${SESSIONS_PER_WEEK}`} />
+        <StatTile icon="flame" label={streak > 1 ? 'Séances de suite' : 'Série en cours'} value={streak} />
+        <StatTile icon="bolt" label="Au total" value={data.completed.length} />
+      </div>
+
+      <Calendar data={data} />
+
+      <section className="card today" aria-labelledby="today-title">
         <div className="today__top">
           <span className="today__icon" aria-hidden="true">
             <Icon name={tpl ? tagIcon(session.tag) : 'moon'} size={26} />
@@ -256,14 +264,6 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
           <Icon name="play" /> {doneToday ? 'Refaire la séance' : tpl ? 'Commencer' : 'Commencer la mobilité'}
         </button>
       </section>
-
-      <div className="stats">
-        <StatTile icon="target" label="Cette semaine" value={done} unit={`/${SESSIONS_PER_WEEK}`} />
-        <StatTile icon="flame" label={streak > 1 ? 'Séances de suite' : 'Série en cours'} value={streak} />
-        <StatTile icon="bolt" label="Au total" value={data.completed.length} />
-      </div>
-
-      <Calendar data={data} />
     </div>
   );
 }

@@ -45,10 +45,11 @@ Une app web mobile qui donne chaque jour à un footballeur amateur ou semi-pro (
 - **App installable** : manifeste + icônes 192/512 (dont une version « maskable » pour Android) + icône iPhone 180 px. Elle s'ouvre en plein écran, sans barre de navigateur. Les Réglages indiquent comment l'installer (bouton direct sur Android, consignes pour iPhone).
 
 ### Système de design (`app/globals.css`)
+- **Identité « Terrain de nuit »** (passe suivante) : l'habillage marine + bleu électrique + Barlow Condensed était la recette « app sport » par défaut. Remplacé par un univers propre au foot amateur : pelouse de nuit, lignes à la craie, chasuble fluo, typo Archivo en largeur étendue (flocage de maillot), cartons jaune / rouge.
 - **Couleurs séparées par rôle** :
-  - `--brand` #2F7BFF : graphiques uniquement ;
-  - `--action` #2563EB : fond des boutons (texte blanc à 5,2:1) ;
-  - `--accent` #5B9BFF : texte d'accent sur fond sombre (6,5:1).
+  - `--brand` #D4FF3F : graphiques (score, progression, minuteur) ;
+  - `--action` #D4FF3F : fond des boutons, texte noir dessus (`--on-action`) ; en thème clair, bouton encre #0D1510 à texte fluo ;
+  - `--accent` #CDF542 : texte d'accent sur fond sombre.
 - **Couleurs de statut** `--good / --warn / --bad`, toujours accompagnées d'une icône et d'un libellé.
 - **7 tailles de texte** au lieu de 17 ; échelle d'espacement sur une base de 4 px ; 3 rayons d'angle ; 2 niveaux d'ombre ; durées et courbes d'animation partagées.
 - Animations : entrée des pages, sélection d'une pastille, apparition des notifications. Toutes sont coupées si le téléphone demande de réduire les animations.
@@ -60,13 +61,13 @@ Une app web mobile qui donne chaque jour à un footballeur amateur ou semi-pro (
 
 ### Accueil
 - Date du jour, puis « Bonjour … » en titre principal.
-- **Jauge segmentée** : 6 segments = 6 séances. Le nombre de segments allumés se lit sans la couleur ; la couleur et la pastille « ✓ Excellente / ! Correcte / ! À relancer » donnent le niveau. La note monte de 0 à sa valeur au chargement.
-- **3 tuiles** : séances cette semaine, série en cours (les jours de repos ne la cassent pas), total.
-- **Calendrier** : réalisée (✓ vert), prévue (cercle), manquée (trait rouge), repos (chiffre grisé). Toucher un jour affiche sa séance et son état ; légende sous le calendrier.
-- L'ordre du cahier des charges est respecté : jauge → calendrier → séance du jour → Commencer.
+- **Score segmenté** : gros chiffre X/6 + 6 segments obliques = 6 séances. Le nombre de segments allumés se lit sans la couleur ; la couleur et le libellé « ✓ Excellente / ! Correcte / ! À relancer » donnent le niveau. La note monte de 0 à sa valeur au chargement.
+- **Stats en rangée** : séances prévues réalisées cette semaine (une séance bonus un jour de repos ne compte pas, pour ne jamais afficher 7/6), série en cours (les jours de repos ne la cassent pas), total.
+- **Calendrier** : réalisée (✓), prévue (cercle), manquée (carton rouge), repos (chiffre grisé). Toucher un jour affiche sa séance et son état ; légende sous le calendrier.
+- L'ordre du cahier des charges est respecté : score → calendrier → séance du jour → Commencer.
 
 ### Séance
-- Aperçu : durée, format et repos ; ligne « Prépare : élastique… » ; exercices en cartes qui s'ouvrent au toucher ; badge « Variante ».
+- Aperçu : durée, format et repos ; ligne « Prépare : élastique… » ; exercices en cartes qui s'ouvrent au toucher, numéros en contour ; carton jaune « Variante ».
 - **Compte à rebours « Prêt ? 3-2-1 »**, **écran maintenu allumé** pendant toute la séance, bips sur les 3 dernières secondes, vibrations, barre de progression découpée par exercice, « Ensuite : … », raccourcis clavier (Espace = pause, → = suivant).
 - **Fin de séance** : badge animé, confettis, durée réelle, nombre d'exercices et série, puis **« Comment tu te sens ? »** (5 niveaux, enregistré par jour).
 

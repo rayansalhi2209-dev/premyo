@@ -33,8 +33,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Le thème initial est posé avant le rendu par THEME_BOOT_SCRIPT (pas de flash) ; ici on suit les changements.
+  // La barre d'état du téléphone (meta theme-color) suit aussi le thème choisi.
   useEffect(() => {
-    if (ready) document.documentElement.dataset.theme = data.settings.theme;
+    if (!ready) return;
+    const root = document.documentElement;
+    root.dataset.theme = data.settings.theme;
+    const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+    if (bg) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
   }, [ready, data.settings.theme]);
 
   const update = useCallback(

@@ -64,7 +64,7 @@ export function Onboarding() {
   const { data, update } = usePlayer();
   if (!data.introSeen) {
     return (
-      <div className="app app--setup">
+      <div className="app">
         <main className="page">
           <Welcome
             onStart={() => {
@@ -80,7 +80,7 @@ export function Onboarding() {
   const top = () => window.scrollTo(0, 0);
 
   return (
-    <div className="app app--setup">
+    <div className="app">
       <header className="setup__head">
         <Logo />
         <StepIndicator step={step} total={3} />

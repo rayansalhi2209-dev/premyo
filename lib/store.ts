@@ -198,7 +198,11 @@ export function addDays(d: Date, n: number): Date {
   return r;
 }
 
-export const THEME_BOOT_SCRIPT = `(function(){try{var u=new URL(location.href);var id=u.searchParams.get('j')||localStorage.getItem('${LAST_ID_KEY}');if(!id)return;var d=JSON.parse(localStorage.getItem('${KEY_PREFIX}'+id)||'null');if(d&&d.settings&&d.settings.theme)document.documentElement.dataset.theme=d.settings.theme;}catch(e){}})();`;
+/**
+ * Posé dans <head> avant le rendu : applique le thème enregistré sans flash,
+ * et la couleur de la barre d'état (#f2f1ea = --bg du thème clair dans globals.css).
+ */
+export const THEME_BOOT_SCRIPT = `(function(){try{var u=new URL(location.href);var id=u.searchParams.get('j')||localStorage.getItem('${LAST_ID_KEY}');if(!id)return;var d=JSON.parse(localStorage.getItem('${KEY_PREFIX}'+id)||'null');if(d&&d.settings&&d.settings.theme){document.documentElement.dataset.theme=d.settings.theme;var m=document.querySelector('meta[name="theme-color"]');if(m&&d.settings.theme==='light')m.setAttribute('content','#f2f1ea');}}catch(e){}})();`;
 
 export function formatLongDate(d: Date): string {
   return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });

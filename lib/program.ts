@@ -343,10 +343,6 @@ export function buildSession(data: PlayerData, tpl: SessionTemplate): { exercise
   return { exercises, rounds, minutes: Math.max(5, Math.round(total / 60)) };
 }
 
-/**
- * Note de récupération sur 6 : on part de 6 et on retire 1 point par séance
- * prévue cette semaine (avant aujourd'hui) qui n'a pas été réalisée.
- */
 export type RecoveryLevel = 'good' | 'warn' | 'bad';
 
 export function recoveryLevel(score: number): { level: RecoveryLevel; label: string } {
@@ -386,6 +382,12 @@ export function currentStreak(data: PlayerData, today = new Date()): number {
   return streak;
 }
 
+/**
+ * Note de récupération sur 6 : on part de 6 et on retire 1 point par séance
+ * prévue cette semaine (avant aujourd'hui) qui n'a pas été réalisée.
+ * `done` ne compte que les séances prévues : une séance bonus un jour de repos
+ * ne doit pas afficher 7/6.
+ */
 export function recoveryScore(data: PlayerData, today = new Date()): { score: number; missed: number; done: number } {
   const plan = weekPlan(data);
   const start = startOfWeek(today);
@@ -395,7 +397,7 @@ export function recoveryScore(data: PlayerData, today = new Date()): { score: nu
   for (let i = 0; i < 7; i++) {
     const d = addDays(start, i);
     const iso = toISO(d);
-    if (done.has(iso)) doneCount++;
+    if (done.has(iso) && plan[i]) doneCount++;
     // une séance n'est « manquée » que si le joueur était déjà inscrit ce jour-là
     if (i < dayIndex(today) && plan[i] && !done.has(iso) && iso >= toISO(new Date(data.createdAt))) missed++;
   }
