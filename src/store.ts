@@ -91,7 +91,11 @@ export function resolvePlayerId(): string {
   if (!id || !/^[a-z0-9]{4,32}$/.test(id)) {
     id = safeGet(LAST_ID_KEY) || randomId();
     url.searchParams.set('j', id);
-    window.history.replaceState(null, '', url.toString());
+    try {
+      window.history.replaceState(null, '', url.toString());
+    } catch {
+      /* adresse non modifiable (cadre intégré) */
+    }
   }
   safeSet(LAST_ID_KEY, id);
   return id;
