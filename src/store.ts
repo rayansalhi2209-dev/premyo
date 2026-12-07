@@ -1,0 +1,182 @@
+// Stockage local des données du joueur.
+// Chaque joueur a un identifiant présent dans son lien individuel (?j=xxxx) :
+// ses données sont rangées sous cette clé dans le navigateur.
+
+export const DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] as const;
+export type Day = (typeof DAYS)[number];
+
+export const LEVELS = ['L1', 'L2', 'L3', 'N1', 'N2', 'R1', 'R2', 'R3', 'D1', 'D2', 'D3', 'D4', 'D5', 'Autre'] as const;
+export const POSITIONS = [
+  'Gardien',
+  'Défenseur central',
+  'Latéral',
+  'Piston',
+  'Milieu défensif',
+  'Milieu offensif',
+  'Ailier',
+  'Avant-centre',
+] as const;
+
+export const DURATIONS = [
+  { id: 15, label: '15 min' },
+  { id: 30, label: '30 min' },
+  { id: 45, label: '45 min et plus' },
+] as const;
+export type Duration = 15 | 30 | 45;
+
+export const EQUIPMENT = [
+  { id: 'elastique', label: 'Élastique' },
+  { id: 'rouleau', label: 'Rouleau de massage' },
+  { id: 'halteres', label: 'Haltères' },
+  { id: 'velo', label: "Vélo d'appartement" },
+] as const;
+export type EquipmentId = (typeof EQUIPMENT)[number]['id'];
+
+export interface Profile {
+  lastName: string;
+  firstName: string;
+  age: string;
+  level: string;
+  levelOther: string;
+  club: string;
+  position: string;
+}
+
+export interface Schedule {
+  trainingDays: Day[];
+  matchDay: Day | '';
+}
+
+export interface Availability {
+  duration: Duration | 0;
+  equipment: EquipmentId[];
+  noEquipment: boolean;
+}
+
+export interface Settings {
+  theme: 'dark' | 'light';
+  restSeconds: number;
+  sound: boolean;
+  vibration: boolean;
+}
+
+export interface PlayerData {
+  profile: Profile | null;
+  schedule: Schedule | null;
+  availability: Availability | null;
+  settings: Settings;
+  /** dates ISO (AAAA-MM-JJ) des séances réalisées */
+  completed: string[];
+  createdAt: string;
+}
+
+export const DEFAULT_SETTINGS: Settings = { theme: 'dark', restSeconds: 15, sound: true, vibration: true };
+
+const KEY_PREFIX = 'premyo:player:';
+const LAST_ID_KEY = 'premyo:lastId';
+
+function randomId(): string {
+  const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let out = '';
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  bytes.forEach((b) => (out += alphabet[b % alphabet.length]));
+  return out;
+}
+
+/** Récupère l'identifiant du joueur depuis l'URL, ou en crée un et l'ajoute au lien. */
+export function resolvePlayerId(): string {
+  const url = new URL(window.location.href);
+  let id = url.searchParams.get('j');
+  if (!id || !/^[a-z0-9]{4,32}$/.test(id)) {
+    id = safeGet(LAST_ID_KEY) || randomId();
+    url.searchParams.set('j', id);
+    window.history.replaceState(null, '', url.toString());
+  }
+  safeSet(LAST_ID_KEY, id);
+  return id;
+}
+
+export function playerLink(id: string): string {
+  const url = new URL(window.location.origin + window.location.pathname);
+  url.searchParams.set('j', id);
+  return url.toString();
+}
+
+function safeGet(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function safeSet(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* stockage indisponible (navigation privée) : on continue en mémoire */
+  }
+}
+
+export function emptyPlayer(): PlayerData {
+  return {
+    profile: null,
+    schedule: null,
+    availability: null,
+    settings: { ...DEFAULT_SETTINGS },
+    completed: [],
+    createdAt: new Date().toISOString(),
+  };
+}
+
+export function loadPlayer(id: string): PlayerData {
+  const raw = safeGet(KEY_PREFIX + id);
+  if (!raw) return emptyPlayer();
+  try {
+    const parsed = JSON.parse(raw) as Partial<PlayerData>;
+    return { ...emptyPlayer(), ...parsed, settings: { ...DEFAULT_SETTINGS, ...parsed.settings } };
+  } catch {
+    return emptyPlayer();
+  }
+}
+
+export function savePlayer(id: string, data: PlayerData) {
+  safeSet(KEY_PREFIX + id, JSON.stringify(data));
+}
+
+export function clearPlayer(id: string) {
+  try {
+    localStorage.removeItem(KEY_PREFIX + id);
+  } catch {
+    /* rien */
+  }
+}
+
+export function isSetupComplete(d: PlayerData): boolean {
+  return Boolean(d.profile && d.schedule && d.availability);
+}
+
+// ---------- Dates ----------
+export function toISO(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+/** 0 = lundi … 6 = dimanche */
+export function dayIndex(d: Date): number {
+  return (d.getDay() + 6) % 7;
+}
+
+export function startOfWeek(d: Date): Date {
+  const r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  r.setDate(r.getDate() - dayIndex(r));
+  return r;
+}
+
+export function addDays(d: Date, n: number): Date {
+  const r = new Date(d);
+  r.setDate(r.getDate() + n);
+  return r;
+}
