@@ -1,5 +1,7 @@
 node_modules
-dist
-dist-single
+.next
+out
 .vercel
+next-env.d.ts
+*.tsbuildinfo
 premyo-source.zip

@@ -1,7 +1,9 @@
+'use client';
+
 import { useMemo, useState } from 'react';
-import { Icon } from '../components/ui';
-import { SESSIONS, SESSIONS_PER_WEEK, buildSession, recoveryScore, sessionForDate, weekPlan, type SessionTemplate } from '../program';
-import { DAYS, addDays, dayIndex, startOfWeek, toISO, type PlayerData } from '../store';
+import { Icon } from './ui';
+import { SESSIONS, SESSIONS_PER_WEEK, buildSession, recoveryScore, sessionForDate, weekPlan, type SessionTemplate } from '@/lib/program';
+import { DAYS, addDays, dayIndex, startOfWeek, toISO, type PlayerData } from '@/lib/store';
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const SHORT = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];

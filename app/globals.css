@@ -1096,6 +1096,7 @@ select {
   color: #fff;
   font-weight: 600;
   box-shadow: var(--shadow);
+  white-space: nowrap;
   animation: toast-in 0.25s ease-out;
 }
 @keyframes toast-in {
@@ -1117,4 +1118,24 @@ select {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ============ Chargement ============ */
+.loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+a.drawer__link {
+  text-decoration: none;
+  color: inherit;
+}
+a.drawer__link--on {
+  color: var(--primary);
 }

@@ -102,7 +102,7 @@ export function resolvePlayerId(): string {
 }
 
 export function playerLink(id: string): string {
-  const url = new URL(window.location.origin + window.location.pathname);
+  const url = new URL('/', window.location.origin);
   url.searchParams.set('j', id);
   return url.toString();
 }

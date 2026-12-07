@@ -1,5 +1,7 @@
+'use client';
+
 import { useState } from 'react';
-import { ChipGroup, Field } from '../components/ui';
+import { ChipGroup, Field } from './ui';
 import {
   DAYS,
   DURATIONS,
@@ -12,7 +14,7 @@ import {
   type EquipmentId,
   type Profile,
   type Schedule,
-} from '../store';
+} from '@/lib/store';
 
 interface FormProps<T> {
   initial: T | null;

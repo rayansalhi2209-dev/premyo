@@ -1,6 +1,8 @@
+'use client';
+
 import { useState } from 'react';
-import { ChipGroup, Field, Icon } from '../components/ui';
-import type { Settings } from '../store';
+import { ChipGroup, Field, Icon } from './ui';
+import type { Settings } from '@/lib/store';
 
 export function SettingsPage({
   initial,

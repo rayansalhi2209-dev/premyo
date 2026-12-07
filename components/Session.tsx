@@ -1,7 +1,9 @@
+'use client';
+
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Icon } from '../components/ui';
-import { buildSession, type SessionTemplate } from '../program';
-import type { PlayerData } from '../store';
+import { Icon } from './ui';
+import { buildSession, type SessionTemplate } from '@/lib/program';
+import type { PlayerData } from '@/lib/store';
 
 type Phase = 'overview' | 'work' | 'rest' | 'done';
 
