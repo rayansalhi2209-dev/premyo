@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { ChipGroup, Field } from './ui';
+import { ChipGroup, Field, Icon, tagIcon } from './ui';
+import { weekPlan } from '@/lib/program';
 import {
   DAYS,
   DURATIONS,
@@ -14,6 +15,7 @@ import {
   type EquipmentId,
   type Profile,
   type Schedule,
+  emptyPlayer,
 } from '@/lib/store';
 
 interface FormProps<T> {
@@ -23,7 +25,7 @@ interface FormProps<T> {
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const DAY_OPTIONS = DAYS.map((d) => ({ id: d, label: cap(d) }));
+const DAY_OPTIONS = DAYS.map((d) => ({ id: d, label: cap(d), short: d[0].toUpperCase() }));
 
 function SubmitButton({ mode }: { mode: 'setup' | 'edit' }) {
   return (
@@ -204,7 +206,7 @@ export function ScheduleForm({ initial, mode, onSubmit }: FormProps<Schedule>) {
     >
       <section className="card">
         <h2 className="card__title">Mes entraînements</h2>
-        <Field label="Jours d'entraînement" error={errors.training} htmlFor="training" hint="Tu peux en choisir plusieurs.">
+        <Field label="Jours d'entraînement" error={errors.training} htmlFor="training" hint={training.length ? DAYS.filter((d) => training.includes(d)).map(cap).join(', ') : 'Tu peux en choisir plusieurs.'}>
           <ChipGroup
             name="Jours d'entraînement"
             multiple
@@ -215,14 +217,14 @@ export function ScheduleForm({ initial, mode, onSubmit }: FormProps<Schedule>) {
               setErrors((x) => ({ ...x, training: undefined }));
             }}
             describedBy={errors.training ? 'training-error' : undefined}
-            columns={2}
+            variant="round"
           />
         </Field>
       </section>
 
       <section className="card">
         <h2 className="card__title">Mes matchs</h2>
-        <Field label="Jour de match habituel" error={errors.match} htmlFor="match">
+        <Field label="Jour de match habituel" error={errors.match} htmlFor="match" hint={match ? `Match le ${match}` : undefined}>
           <ChipGroup
             name="Jour de match habituel"
             options={DAY_OPTIONS}
@@ -232,13 +234,50 @@ export function ScheduleForm({ initial, mode, onSubmit }: FormProps<Schedule>) {
               setErrors((x) => ({ ...x, match: undefined }));
             }}
             describedBy={errors.match ? 'match-error' : undefined}
-            columns={2}
+            variant="round"
           />
         </Field>
+        {match && training.includes(match) && (
+          <p className="note">
+            <Icon name="ball" size={16} /> Ce jour-là, la séance d'activation d'avant-match remplace la prévention.
+          </p>
+        )}
       </section>
+
+      {match && <WeekPreview training={training} match={match} />}
 
       <SubmitButton mode={mode} />
     </form>
+  );
+}
+
+/** Aperçu en direct de la semaine type générée à partir des jours choisis. */
+function WeekPreview({ training, match }: { training: Day[]; match: Day }) {
+  const plan = weekPlan({ ...emptyPlayer(), schedule: { trainingDays: training, matchDay: match } });
+  return (
+    <section className="card week-preview" aria-labelledby="week-preview-title">
+      <h2 className="card__title" id="week-preview-title">
+        Ta semaine PREMYO
+      </h2>
+      <ol className="week-preview__list">
+        {DAYS.map((d, i) => {
+          const s = plan[i];
+          return (
+            <li key={d} className={s ? 'week-preview__row' : 'week-preview__row week-preview__row--rest'}>
+              <span className="week-preview__day">{cap(d).slice(0, 3)}</span>
+              <span className="week-preview__icon" aria-hidden="true">
+                <Icon name={d === match ? 'ball' : s ? tagIcon(s.tag) : 'moon'} size={18} />
+              </span>
+              <span className="week-preview__name">
+                {s ? s.name : 'Repos'}
+                {training.includes(d) && <small>Entraînement</small>}
+                {d === match && <small>Match</small>}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 

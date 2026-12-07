@@ -2,9 +2,27 @@
 
 import { useEffect, type ReactNode } from 'react';
 
-export function Logo({ compact = false }: { compact?: boolean }) {
+/** Symbole PREMYO : un « P » dont la boucle devient un arc de récupération, avec un point (le ballon). */
+export function LogoMark({ size = 40, className }: { size?: number; className?: string }) {
   return (
-    <div className={compact ? 'logo logo--compact' : 'logo'} aria-label="PREMYO — prévention, récupération, mobilité">
+    <svg className={className} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="lm-g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#5b9bff" />
+          <stop offset="1" stopColor="#1d4fd0" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#lm-g)" />
+      <path d="M22 48V16h12a10 10 0 0 1 0 20h-8" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="44" cy="45" r="4.5" fill="#fff" />
+    </svg>
+  );
+}
+
+export function Logo({ compact = false, withMark = false }: { compact?: boolean; withMark?: boolean }) {
+  return (
+    <div className={compact ? 'logo logo--compact' : 'logo'} role="img" aria-label="PREMYO — prévention, récupération, mobilité">
+      {withMark && <LogoMark size={56} className="logo__mark" />}
       <div className="logo__word" aria-hidden="true">
         PREM<span>Y</span>O
       </div>
@@ -59,22 +77,25 @@ export function ChipGroup<T extends string | number>({
   name,
   describedBy,
   columns,
+  variant = 'default',
 }: {
-  options: readonly { id: T; label: string }[];
+  options: readonly { id: T; label: string; short?: string }[];
   value: T[];
   onChange: (next: T[]) => void;
   multiple?: boolean;
   name: string;
   describedBy?: string;
   columns?: number;
+  /** « round » : pastilles rondes compactes (jours de la semaine) */
+  variant?: 'default' | 'round';
 }) {
   return (
     <div
-      className="chips"
+      className={variant === 'round' ? 'chips chips--round' : 'chips'}
       role={multiple ? 'group' : 'radiogroup'}
       aria-label={name}
       aria-describedby={describedBy}
-      style={columns ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}
+      style={columns && variant !== 'round' ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}
     >
       {options.map((o) => {
         const selected = value.includes(o.id);
@@ -85,13 +106,13 @@ export function ChipGroup<T extends string | number>({
             className={selected ? 'chip chip--on' : 'chip'}
             role={multiple ? 'checkbox' : 'radio'}
             aria-checked={selected}
+            aria-label={variant === 'round' ? o.label : undefined}
             onClick={() => {
               if (multiple) onChange(selected ? value.filter((v) => v !== o.id) : [...value, o.id]);
               else onChange([o.id]);
             }}
           >
-            {multiple && <span className="chip__box" aria-hidden="true" />}
-            {o.label}
+            {variant === 'round' ? <span aria-hidden="true">{o.short ?? o.label}</span> : o.label}
           </button>
         );
       })}
@@ -106,36 +127,33 @@ export function Toast({ message, onDone }: { message: string; onDone: () => void
   }, [message, onDone]);
   return (
     <div className="toast" role="status" aria-live="polite">
-      <CheckIcon /> {message}
+      <Icon name="check" size={18} /> {message}
     </div>
   );
 }
 
 export function StepIndicator({ step, total }: { step: number; total: number }) {
   return (
-    <div className="steps" aria-label={`Étape ${step} sur ${total}`}>
+    <div className="steps" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step} aria-label={`Étape ${step} sur ${total}`}>
       {Array.from({ length: total }, (_, i) => (
         <span key={i} className={i < step ? 'steps__bar steps__bar--on' : 'steps__bar'} />
       ))}
-      <span className="steps__label">
+      <span className="steps__label" aria-hidden="true">
         Étape {step}/{total}
       </span>
     </div>
   );
 }
 
-export function CheckIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
+export type IconName =
+  | 'menu' | 'close' | 'home' | 'user' | 'calendar' | 'bag' | 'gear' | 'chevL' | 'chevR' | 'chevD'
+  | 'play' | 'pause' | 'clock' | 'link' | 'check' | 'alert' | 'flame' | 'ball' | 'shield' | 'wave'
+  | 'stretch' | 'moon' | 'skip' | 'bolt' | 'target';
 
-export function Icon({ name }: { name: 'menu' | 'close' | 'home' | 'user' | 'calendar' | 'bag' | 'gear' | 'chevL' | 'chevR' | 'chevD' | 'play' | 'clock' | 'link' }) {
+export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
   const p = {
-    width: 22,
-    height: 22,
+    width: size,
+    height: size,
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
@@ -167,9 +185,40 @@ export function Icon({ name }: { name: 'menu' | 'close' | 'home' | 'user' | 'cal
       return <svg {...p}><path d="M6 9l6 6 6-6" /></svg>;
     case 'play':
       return <svg {...p} fill="currentColor" stroke="none"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z" /></svg>;
+    case 'pause':
+      return <svg {...p} fill="currentColor" stroke="none"><rect x="6" y="5" width="4.5" height="14" rx="1.2" /><rect x="13.5" y="5" width="4.5" height="14" rx="1.2" /></svg>;
+    case 'skip':
+      return <svg {...p}><path d="M6 5l9 7-9 7z" fill="currentColor" stroke="none" /><path d="M18 5v14" /></svg>;
     case 'clock':
       return <svg {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>;
     case 'link':
       return <svg {...p}><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>;
+    case 'check':
+      return <svg {...p} strokeWidth={2.6}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+    case 'alert':
+      return <svg {...p}><path d="M12 8v5M12 16.5v.01" /><path d="M10.3 3.9L2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></svg>;
+    case 'flame':
+      return <svg {...p}><path d="M12 21c4 0 7-2.7 7-6.6 0-3.2-2-5.6-3.6-7.3-.4 1.8-1.4 3-2.7 3.4C13 7 11.6 4.6 9.5 3c.3 2.7-1.2 4.6-2.7 6.3C5.6 10.7 5 12.3 5 14.4 5 18.3 8 21 12 21z" /></svg>;
+    case 'ball':
+      return <svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7.5l3.6 2.6-1.4 4.2H9.8l-1.4-4.2z" /><path d="M12 3v4.5M15.6 10.1l4.6-1.4M14.2 14.3l2.8 3.9M9.8 14.3L7 18.2M8.4 10.1L3.8 8.7" /></svg>;
+    case 'shield':
+      return <svg {...p}><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z" /><path d="M8.8 12l2.2 2.2 4.2-4.4" /></svg>;
+    case 'wave':
+      return <svg {...p}><path d="M3 12c2.5-4 4.5-4 7 0s4.5 4 7 0 3-3 4-2" /><path d="M3 17c2.5-3 4.5-3 7 0s4.5 3 7 0" opacity=".5" /></svg>;
+    case 'stretch':
+      return <svg {...p}><circle cx="14" cy="4.5" r="2" /><path d="M7 21l3-6 3 2v4M13 17l1-6-4-2-3 3M14 11l4 2 2-3" /></svg>;
+    case 'moon':
+      return <svg {...p}><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>;
+    case 'bolt':
+      return <svg {...p}><path d="M13 2.5L4.5 13.5H12l-1 8 8.5-11H12z" /></svg>;
+    case 'target':
+      return <svg {...p}><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" fill="currentColor" /></svg>;
   }
+}
+
+/** Icône associée au type de séance (jamais la couleur seule). */
+export function tagIcon(tag: string): IconName {
+  if (tag === 'Récupération') return 'wave';
+  if (tag === 'Mobilité') return 'stretch';
+  return 'shield';
 }

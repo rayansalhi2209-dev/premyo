@@ -67,6 +67,10 @@ export interface PlayerData {
   settings: Settings;
   /** dates ISO (AAAA-MM-JJ) des séances réalisées */
   completed: string[];
+  /** ressenti après la séance (1 = très dur … 5 = très facile), par date ISO */
+  feedback: Record<string, number>;
+  /** l'écran de bienvenue a été passé */
+  introSeen: boolean;
   createdAt: string;
 }
 
@@ -129,6 +133,8 @@ export function emptyPlayer(): PlayerData {
     availability: null,
     settings: { ...DEFAULT_SETTINGS },
     completed: [],
+    feedback: {},
+    introSeen: false,
     createdAt: new Date().toISOString(),
   };
 }
@@ -138,7 +144,14 @@ export function loadPlayer(id: string): PlayerData {
   if (!raw) return emptyPlayer();
   try {
     const parsed = JSON.parse(raw) as Partial<PlayerData>;
-    return { ...emptyPlayer(), ...parsed, settings: { ...DEFAULT_SETTINGS, ...parsed.settings } };
+    // Les anciens enregistrements n'ont pas tous les champs : on complète avec les valeurs par défaut.
+    return {
+      ...emptyPlayer(),
+      ...parsed,
+      introSeen: parsed.introSeen ?? Boolean(parsed.profile),
+      feedback: parsed.feedback ?? {},
+      settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
+    };
   } catch {
     return emptyPlayer();
   }
@@ -183,4 +196,10 @@ export function addDays(d: Date, n: number): Date {
   const r = new Date(d);
   r.setDate(r.getDate() + n);
   return r;
+}
+
+export const THEME_BOOT_SCRIPT = `(function(){try{var u=new URL(location.href);var id=u.searchParams.get('j')||localStorage.getItem('${LAST_ID_KEY}');if(!id)return;var d=JSON.parse(localStorage.getItem('${KEY_PREFIX}'+id)||'null');if(d&&d.settings&&d.settings.theme)document.documentElement.dataset.theme=d.settings.theme;}catch(e){}})();`;
+
+export function formatLongDate(d: Date): string {
+  return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 }

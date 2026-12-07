@@ -13,8 +13,10 @@ Menu (en haut à gauche) : Accueil, Mon profil, Mes entraînements et mes matchs
 
 ## Règles métier
 
-- **Semaine type** (`lib/program.ts`, `weekPlan`) : 6 séances + 1 repos. Jour de match → *Activation*, lendemain → *Récupération post-match*, surlendemain → repos, jours d'entraînement → *Prévention* (ischios/adducteurs puis chevilles/genoux en alternance), autres jours → *Mobilité* / *Gainage*.
-- **Note de récupération** : 6/6 en début de semaine (lundi), −1 par séance prévue et non réalisée sur les jours passés.
+- **Semaine type** (`lib/program.ts`, `weekPlan`) : 6 séances + 1 repos. Jour de match → *Activation*, lendemain → *Récupération post-match*, surlendemain → repos (ou premier jour suivant sans entraînement), jours d'entraînement → *Prévention* (ischios/adducteurs puis chevilles/genoux en alternance), autres jours → *Mobilité* / *Gainage*.
+- **Note de récupération** : 6/6 en début de semaine (lundi), −1 par séance prévue et non réalisée sur les jours passés (hors jours avant l'inscription). Affichée en jauge à 6 segments + libellé, lisible sans la couleur.
+- **Série** : séances prévues réalisées d'affilée ; les jours de repos ne la cassent pas.
+- **Ressenti** : après chaque séance, le joueur note la difficulté (1 à 5), enregistrée par jour.
 - **Format de séance** : 6 exercices pour 15 min, 8 au-delà ; le nombre de tours s'ajuste pour coller au temps choisi.
 - **Variantes** : chaque exercice qui demande du matériel a une variante sans matériel, utilisée automatiquement si le joueur ne l'a pas coché.
 
@@ -24,11 +26,15 @@ Les séances et exercices se modifient dans `lib/program.ts` (`EX` et `SESSIONS`
 
 Chaque joueur reçoit un lien du type `https://…/?j=abcd1234` (copiable dans *Réglages*). Les données sont enregistrées dans le navigateur de l'appareil (localStorage) sous cet identifiant : pas de compte ni de serveur. Pour synchroniser entre appareils ou suivre les joueurs côté staff, il faudra ajouter une base de données (ex. Supabase / Vercel KV).
 
+## Étude de projet
+
+Voir [`docs/ETUDE-PROJET.md`](docs/ETUDE-PROJET.md) : audit, compétences mobilisées, ce qui a été fait, limites et prochaines étapes.
+
 ## Structure (Next.js App Router)
 
 | Route | Page |
 |---|---|
-| `/` | Inscription en 3 étapes si la configuration n'est pas terminée, sinon l'accueil |
+| `/` | Bienvenue puis inscription en 3 étapes si la configuration n'est pas terminée, sinon l'accueil |
 | `/profil` | Mon profil joueur |
 | `/entrainements` | Mes entraînements et mes matchs |
 | `/disponibilites` | Mes disponibilités et mon matériel |

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon, Logo } from './ui';
 import { usePlayer } from './PlayerProvider';
 import { isSetupComplete } from '@/lib/store';
@@ -32,6 +32,9 @@ export function AppShell({ title, children }: { title?: string; children: ReactN
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
   const setupDone = isSetupComplete(data);
 
   useEffect(() => {
@@ -41,6 +44,14 @@ export function AppShell({ title, children }: { title?: string; children: ReactN
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  // Focus : on entre dans le menu à l'ouverture, on revient sur le bouton à la fermeture.
+  useEffect(() => {
+    if (open) closeBtn.current?.focus();
+    else if (wasOpen.current) menuBtn.current?.focus();
+    wasOpen.current = open;
+    document.body.style.overflow = open ? 'hidden' : '';
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -56,7 +67,7 @@ export function AppShell({ title, children }: { title?: string; children: ReactN
   return (
     <div className="app">
       <header className="topbar">
-        <button type="button" className="icon-btn" aria-label="Ouvrir le menu" aria-expanded={open} onClick={() => setOpen(true)}>
+        <button ref={menuBtn} type="button" className="icon-btn" aria-label="Ouvrir le menu" aria-expanded={open} onClick={() => setOpen(true)}>
           <Icon name="menu" />
         </button>
         <Logo compact />
@@ -67,8 +78,8 @@ export function AppShell({ title, children }: { title?: string; children: ReactN
         <div className="drawer__backdrop" onClick={() => setOpen(false)} />
         <nav className="drawer__panel" aria-label="Menu principal">
           <div className="drawer__head">
-            <Logo />
-            <button type="button" className="icon-btn" aria-label="Fermer le menu" onClick={() => setOpen(false)}>
+            <Logo withMark />
+            <button ref={closeBtn} type="button" className="icon-btn" aria-label="Fermer le menu" onClick={() => setOpen(false)}>
               <Icon name="close" />
             </button>
           </div>
@@ -103,7 +114,7 @@ export function AppShell({ title, children }: { title?: string; children: ReactN
         </nav>
       </div>
 
-      <main className="page">
+      <main className="page page--enter" key={pathname}>
         {title && <h1 className="page-title">{title}</h1>}
         {children}
       </main>

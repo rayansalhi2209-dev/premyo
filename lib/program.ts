@@ -274,7 +274,7 @@ export const SESSIONS_PER_WEEK = 6;
  * Plan de la semaine : 6 séances + 1 jour de repos.
  * - jour de match : activation
  * - lendemain du match : récupération
- * - surlendemain : repos
+ * - surlendemain : repos (ou le premier jour suivant sans entraînement)
  * - jours d'entraînement : prévention (alternée ischios / chevilles)
  * - autres jours : mobilité puis gainage
  */
@@ -283,7 +283,18 @@ export function weekPlan(data: PlayerData): (SessionTemplate | null)[] {
   const matchIdx = data.schedule?.matchDay ? DAYS.indexOf(data.schedule.matchDay as Day) : 5; // samedi par défaut
   plan[matchIdx] = SESSIONS.activation;
   plan[(matchIdx + 1) % 7] = SESSIONS.recup;
-  plan[(matchIdx + 2) % 7] = null; // repos
+  // Repos : le surlendemain du match, sauf si c'est un jour d'entraînement —
+  // on prend alors le premier jour libre suivant (sans entraînement).
+  const trainingSet = new Set((data.schedule?.trainingDays ?? []).map((d) => DAYS.indexOf(d)));
+  let restIdx = (matchIdx + 2) % 7;
+  for (let k = 2; k < 7; k++) {
+    const i = (matchIdx + k) % 7;
+    if (plan[i] === undefined && !trainingSet.has(i)) {
+      restIdx = i;
+      break;
+    }
+  }
+  if (plan[restIdx] === undefined) plan[restIdx] = null;
 
   const training = (data.schedule?.trainingDays ?? []).map((d) => DAYS.indexOf(d)).sort((a, b) => a - b);
   let prevention = 0;
@@ -336,6 +347,45 @@ export function buildSession(data: PlayerData, tpl: SessionTemplate): { exercise
  * Note de récupération sur 6 : on part de 6 et on retire 1 point par séance
  * prévue cette semaine (avant aujourd'hui) qui n'a pas été réalisée.
  */
+export type RecoveryLevel = 'good' | 'warn' | 'bad';
+
+export function recoveryLevel(score: number): { level: RecoveryLevel; label: string } {
+  if (score >= 5) return { level: 'good', label: 'Excellente' };
+  if (score >= 3) return { level: 'warn', label: 'Correcte' };
+  return { level: 'bad', label: 'À relancer' };
+}
+
+export type DayState = 'done' | 'missed' | 'planned' | 'rest' | 'rest-done';
+
+/** État d'un jour du calendrier par rapport au programme. */
+export function dayState(data: PlayerData, date: Date, today = new Date()): DayState {
+  const iso = toISO(date);
+  const done = data.completed.includes(iso);
+  const planned = sessionForDate(data, date);
+  if (!planned) return done ? 'rest-done' : 'rest';
+  if (done) return 'done';
+  return iso < toISO(today) && iso >= toISO(new Date(data.createdAt)) ? 'missed' : 'planned';
+}
+
+/**
+ * Série en cours : nombre de séances prévues réalisées d'affilée (les jours de repos ne cassent pas la série,
+ * et la séance du jour non encore faite non plus).
+ */
+export function currentStreak(data: PlayerData, today = new Date()): number {
+  const done = new Set(data.completed);
+  let streak = 0;
+  for (let i = 0; i < 400; i++) {
+    const d = addDays(today, -i);
+    const iso = toISO(d);
+    const planned = sessionForDate(data, d);
+    if (done.has(iso)) streak++;
+    else if (!planned) continue;
+    else if (i === 0) continue;
+    else break;
+  }
+  return streak;
+}
+
 export function recoveryScore(data: PlayerData, today = new Date()): { score: number; missed: number; done: number } {
   const plan = weekPlan(data);
   const start = startOfWeek(today);
@@ -346,7 +396,8 @@ export function recoveryScore(data: PlayerData, today = new Date()): { score: nu
     const d = addDays(start, i);
     const iso = toISO(d);
     if (done.has(iso)) doneCount++;
-    if (i < dayIndex(today) && plan[i] && !done.has(iso)) missed++;
+    // une séance n'est « manquée » que si le joueur était déjà inscrit ce jour-là
+    if (i < dayIndex(today) && plan[i] && !done.has(iso) && iso >= toISO(new Date(data.createdAt))) missed++;
   }
   return { score: Math.max(0, SESSIONS_PER_WEEK - missed), missed, done: doneCount };
 }

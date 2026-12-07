@@ -32,9 +32,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setReady(true);
   }, []);
 
+  // Le thème initial est posé avant le rendu par THEME_BOOT_SCRIPT (pas de flash) ; ici on suit les changements.
   useEffect(() => {
-    document.documentElement.dataset.theme = data.settings.theme;
-  }, [data.settings.theme]);
+    if (ready) document.documentElement.dataset.theme = data.settings.theme;
+  }, [ready, data.settings.theme]);
 
   const update = useCallback(
     (fn: (d: PlayerData) => PlayerData) =>

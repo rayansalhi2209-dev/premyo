@@ -32,7 +32,13 @@ function Seance() {
   return (
     <div className="app">
       <main className="page">
-        <SessionPage data={data} tpl={tpl} onExit={() => router.push(href('/'))} onComplete={onComplete} />
+        <SessionPage
+          data={data}
+          tpl={tpl}
+          onExit={() => router.push(href('/'))}
+          onComplete={onComplete}
+          onFeedback={(v) => update((d) => ({ ...d, feedback: { ...d.feedback, [toISO(new Date())]: v } }))}
+        />
       </main>
     </div>
   );

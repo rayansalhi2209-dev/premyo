@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChipGroup, Field, Icon } from './ui';
 import type { Settings } from '@/lib/store';
 
@@ -18,6 +18,7 @@ export function SettingsPage({
   const [s, setS] = useState<Settings>(initial);
   const [copied, setCopied] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const install = useInstall();
 
   const copy = async () => {
     try {
@@ -87,6 +88,27 @@ export function SettingsPage({
         </label>
       </section>
 
+      {install.state !== 'installed' && (
+        <section className="card card--install">
+          <h2 className="card__title">Installer PREMYO</h2>
+          <p className="muted small">Ajoute PREMYO sur ton écran d'accueil : il s'ouvre en plein écran, comme une vraie app.</p>
+          {install.state === 'prompt' ? (
+            <button type="button" className="btn btn--ghost btn--block" onClick={install.run}>
+              Ajouter à l'écran d'accueil
+            </button>
+          ) : (
+            <ol className="howto">
+              <li>
+                Sur iPhone, touche <strong>Partager</strong> en bas de Safari.
+              </li>
+              <li>
+                Choisis <strong>Sur l'écran d'accueil</strong>, puis <strong>Ajouter</strong>.
+              </li>
+            </ol>
+          )}
+        </section>
+      )}
+
       <section className="card">
         <h2 className="card__title">Mon lien personnel</h2>
         <p className="muted small">
@@ -131,4 +153,32 @@ export function SettingsPage({
       </section>
     </form>
   );
+}
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+}
+
+/** Proposition d'installation (Android / Chrome) ou consignes manuelles (iPhone). */
+function useInstall() {
+  const [evt, setEvt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installed, setInstalled] = useState(false);
+  useEffect(() => {
+    setInstalled(window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setEvt(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => setInstalled(true);
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+  return {
+    state: installed ? ('installed' as const) : evt ? ('prompt' as const) : ('manual' as const),
+    run: () => evt?.prompt().finally(() => setEvt(null)),
+  };
 }

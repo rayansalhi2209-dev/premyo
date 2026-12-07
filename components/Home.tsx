@@ -1,94 +1,139 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { Icon } from './ui';
-import { SESSIONS, SESSIONS_PER_WEEK, buildSession, recoveryScore, sessionForDate, weekPlan, type SessionTemplate } from '@/lib/program';
-import { DAYS, addDays, dayIndex, startOfWeek, toISO, type PlayerData } from '@/lib/store';
+import { useEffect, useMemo, useState } from 'react';
+import { Icon, tagIcon, type IconName } from './ui';
+import {
+  SESSIONS,
+  SESSIONS_PER_WEEK,
+  buildSession,
+  currentStreak,
+  dayState,
+  recoveryLevel,
+  recoveryScore,
+  sessionForDate,
+  type DayState,
+  type SessionTemplate,
+} from '@/lib/program';
+import { addDays, dayIndex, formatLongDate, startOfWeek, toISO, type PlayerData } from '@/lib/store';
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const SHORT = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const STATE_LABEL: Record<DayState, string> = {
+  done: 'séance réalisée',
+  'rest-done': 'séance bonus réalisée',
+  missed: 'séance manquée',
+  planned: 'séance prévue',
+  rest: 'repos',
+};
+const LEVEL_ICON: Record<string, IconName> = { good: 'check', warn: 'alert', bad: 'alert' };
 
-/** Couleur de la jauge : rouge (0) → orange → vert (6) */
-export function scoreColor(score: number): string {
-  const hue = Math.round((score / SESSIONS_PER_WEEK) * 130); // 0 = rouge, 130 = vert
-  return `hsl(${hue} 82% 50%)`;
+/** Compte de 0 à la valeur au premier affichage (désactivé si l'utilisateur réduit les animations). */
+function useCountUp(target: number, ms = 700) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setV(target);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / ms);
+      setV(Math.round(target * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, ms]);
+  return v;
 }
 
-function Gauge({ score }: { score: number }) {
-  const ratio = score / SESSIONS_PER_WEEK;
-  const r = 52;
-  const len = Math.PI * r;
-  const label = score >= 5 ? 'Excellente' : score >= 3 ? 'Correcte' : 'À relancer';
+/**
+ * Jauge segmentée : 6 segments = 6 séances de la semaine.
+ * Le nombre de segments remplis porte l'information (lisible sans la couleur) ;
+ * la couleur et l'icône donnent le niveau (bon / correct / à relancer).
+ */
+function RecoveryGauge({ score }: { score: number }) {
+  const shown = useCountUp(score);
+  const { level, label } = recoveryLevel(score);
+  const cx = 110;
+  const cy = 104;
+  const r = 86;
+  const gap = 4; // degrés entre segments
+  const seg = (180 - gap * (SESSIONS_PER_WEEK - 1)) / SESSIONS_PER_WEEK;
+  const arc = (a0: number, a1: number) => {
+    const p = (a: number) => [cx - r * Math.cos((a * Math.PI) / 180), cy - r * Math.sin((a * Math.PI) / 180)];
+    const [x0, y0] = p(a0);
+    const [x1, y1] = p(a1);
+    return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  };
   return (
-    <div className="gauge" role="meter" aria-valuemin={0} aria-valuemax={6} aria-valuenow={score} aria-label={`Récupération ${score} sur 6`}>
-      <svg viewBox="0 0 128 74" aria-hidden="true">
-        <defs>
-          <linearGradient id="gaugeGrad" x1="0" x2="1">
-            <stop offset="0" stopColor="hsl(0 82% 52%)" />
-            <stop offset="0.5" stopColor="hsl(40 92% 52%)" />
-            <stop offset="1" stopColor="hsl(130 70% 45%)" />
-          </linearGradient>
-        </defs>
-        <path d="M12 66 A52 52 0 0 1 116 66" className="gauge__track" />
-        <path
-          d="M12 66 A52 52 0 0 1 116 66"
-          className="gauge__value"
-          stroke="url(#gaugeGrad)"
-          strokeDasharray={`${len * ratio} ${len}`}
-        />
+    <div className={`gauge gauge--${level}`} role="meter" aria-label="Récupération de la semaine" aria-valuemin={0} aria-valuemax={SESSIONS_PER_WEEK} aria-valuenow={score} aria-valuetext={`${score} sur 6, ${label}`}>
+      <svg viewBox="0 0 220 118" aria-hidden="true">
+        {Array.from({ length: SESSIONS_PER_WEEK }, (_, i) => {
+          const a0 = i * (seg + gap);
+          return <path key={i} d={arc(a0, a0 + seg)} className={i < shown ? 'gauge__seg gauge__seg--on' : 'gauge__seg'} style={{ transitionDelay: `${i * 60}ms` }} />;
+        })}
       </svg>
       <div className="gauge__center">
-        <strong style={{ color: scoreColor(score) }}>
-          {score}
+        <strong>
+          {shown}
           <small>/6</small>
         </strong>
-        <span>{label}</span>
+        <span className="gauge__label">
+          <Icon name={LEVEL_ICON[level]} size={14} /> {label}
+        </span>
       </div>
     </div>
   );
 }
 
+function StatTile({ icon, label, value, unit }: { icon: IconName; label: string; value: number | string; unit?: string }) {
+  return (
+    <div className="stat">
+      <span className="stat__icon" aria-hidden="true">
+        <Icon name={icon} size={18} />
+      </span>
+      <span className="stat__value">
+        {value}
+        {unit && <small>{unit}</small>}
+      </span>
+      <span className="stat__label">{label}</span>
+    </div>
+  );
+}
+
 function Calendar({ data }: { data: PlayerData }) {
-  const today = new Date();
+  const today = useMemo(() => new Date(), []);
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
-  const done = useMemo(() => new Set(data.completed), [data.completed]);
-  const plan = weekPlan(data);
+  const [selected, setSelected] = useState(() => toISO(today));
   const todayIso = toISO(today);
 
-  const dayCell = (d: Date, inMonth = true) => {
-    const iso = toISO(d);
-    const isDone = done.has(iso);
-    const isRest = !plan[dayIndex(d)];
-    const cls = ['cal__day', iso === todayIso && 'cal__day--today', !inMonth && 'cal__day--out', isRest && 'cal__day--rest']
-      .filter(Boolean)
-      .join(' ');
-    return (
-      <div key={iso} className={cls} aria-label={`${d.getDate()} ${MONTHS[d.getMonth()]}${isDone ? ', séance réalisée' : ''}`}>
-        <span>{d.getDate()}</span>
-        <i className={isDone ? 'cal__dot cal__dot--on' : 'cal__dot'} aria-hidden="true" />
-      </div>
-    );
-  };
-
   const weekStart = startOfWeek(today);
-  const monthCells: Date[] = [];
+  const days: { d: Date; inMonth: boolean }[] = [];
   if (open) {
     const first = startOfWeek(cursor);
     const last = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0);
-    for (let d = first; d <= last || dayIndex(d) !== 0; d = addDays(d, 1)) monthCells.push(d);
+    for (let d = first; d <= last || dayIndex(d) !== 0; d = addDays(d, 1)) days.push({ d, inMonth: d.getMonth() === cursor.getMonth() });
+  } else {
+    for (let i = 0; i < 7; i++) days.push({ d: addDays(weekStart, i), inMonth: true });
   }
 
+  const selDate = new Date(selected + 'T12:00:00');
+  const selSession = sessionForDate(data, selDate);
+  const selState = dayState(data, selDate, today);
+
   return (
-    <section className="card cal">
-      <button type="button" className="cal__head" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <span className="card__title">
+    <section className="card cal" aria-labelledby="cal-title">
+      <div className="cal__head">
+        <h2 className="card__title" id="cal-title">
           {open ? `${MONTHS[cursor.getMonth()]} ${cursor.getFullYear()}` : 'Ma semaine'}
-        </span>
-        <span className={open ? 'cal__toggle cal__toggle--open' : 'cal__toggle'}>
-          {open ? 'Réduire' : 'Voir le mois'} <Icon name="chevD" />
-        </span>
-      </button>
+        </h2>
+        <button type="button" className={open ? 'cal__toggle cal__toggle--open' : 'cal__toggle'} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+          {open ? 'Voir la semaine' : 'Voir le mois'} <Icon name="chevD" size={18} />
+        </button>
+      </div>
 
       <div className="cal__grid cal__grid--labels" aria-hidden="true">
         {SHORT.map((s, i) => (
@@ -96,38 +141,81 @@ function Calendar({ data }: { data: PlayerData }) {
         ))}
       </div>
 
-      {!open ? (
-        <div className="cal__grid">{DAYS.map((_, i) => dayCell(addDays(weekStart, i)))}</div>
-      ) : (
-        <>
-          <div className="cal__grid">{monthCells.map((d) => dayCell(d, d.getMonth() === cursor.getMonth()))}</div>
-          <div className="cal__nav">
-            <button type="button" className="icon-btn" aria-label="Mois précédent" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}>
-              <Icon name="chevL" />
-            </button>
+      <div className="cal__grid" role="group" aria-labelledby="cal-title">
+        {days.map(({ d, inMonth }) => {
+          const iso = toISO(d);
+          const st = dayState(data, d, today);
+          const cls = ['cal__day', `cal__day--${st}`, iso === todayIso && 'cal__day--today', iso === selected && 'cal__day--sel', !inMonth && 'cal__day--out']
+            .filter(Boolean)
+            .join(' ');
+          return (
             <button
               type="button"
-              className="link-btn"
-              onClick={() => setCursor(new Date(today.getFullYear(), today.getMonth(), 1))}
+              key={iso}
+              className={cls}
+              aria-pressed={iso === selected}
+              aria-label={`${formatLongDate(d)}, ${STATE_LABEL[st]}${iso === todayIso ? ", aujourd'hui" : ''}`}
+              onClick={() => setSelected(iso)}
             >
-              Aujourd'hui
+              <span className="cal__num">{d.getDate()}</span>
+              <i className="cal__mark" aria-hidden="true">
+                {(st === 'done' || st === 'rest-done') && <Icon name="check" size={10} />}
+              </i>
             </button>
-            <button type="button" className="icon-btn" aria-label="Mois suivant" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}>
-              <Icon name="chevR" />
-            </button>
-          </div>
-        </>
+          );
+        })}
+      </div>
+
+      {open && (
+        <div className="cal__nav">
+          <button type="button" className="icon-btn" aria-label="Mois précédent" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}>
+            <Icon name="chevL" />
+          </button>
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() => {
+              setCursor(new Date(today.getFullYear(), today.getMonth(), 1));
+              setSelected(todayIso);
+            }}
+          >
+            Aujourd'hui
+          </button>
+          <button type="button" className="icon-btn" aria-label="Mois suivant" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}>
+            <Icon name="chevR" />
+          </button>
+        </div>
       )}
-      <p className="cal__legend">
-        <i className="cal__dot cal__dot--on" aria-hidden="true" /> Séance réalisée
-      </p>
+
+      <div className="cal__detail" aria-live="polite">
+        <span className={`cal__detail-dot cal__detail-dot--${selState}`} aria-hidden="true" />
+        <div>
+          <strong>{selected === todayIso ? "Aujourd'hui" : formatLongDate(selDate)}</strong>
+          <span>
+            {selSession ? selSession.name : 'Repos'} · {STATE_LABEL[selState]}
+          </span>
+        </div>
+      </div>
+
+      <ul className="cal__legend" aria-label="Légende">
+        <li>
+          <i className="lg lg--done" aria-hidden="true" /> Réalisée
+        </li>
+        <li>
+          <i className="lg lg--planned" aria-hidden="true" /> Prévue
+        </li>
+        <li>
+          <i className="lg lg--missed" aria-hidden="true" /> Manquée
+        </li>
+      </ul>
     </section>
   );
 }
 
 export function Home({ data, onStart }: { data: PlayerData; onStart: (s: SessionTemplate) => void }) {
   const today = new Date();
-  const { score, missed } = recoveryScore(data, today);
+  const { score, missed, done } = recoveryScore(data, today);
+  const streak = currentStreak(data, today);
   const tpl = sessionForDate(data, today);
   const doneToday = data.completed.includes(toISO(today));
   const session = tpl ?? SESSIONS.mobilite;
@@ -137,37 +225,54 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
   return (
     <div className="home">
       <section className="hero">
-        <p className="hero__hello">Bonjour {data.profile?.firstName},</p>
+        <p className="hero__date">{formatLongDate(today)}</p>
+        <h1 className="hero__hello">Bonjour {data.profile?.firstName},</h1>
         <p className="hero__text">aujourd'hui ta récupération est de</p>
-        <Gauge score={score} />
+        <RecoveryGauge score={score} />
         <p className="hero__note">
           {missed === 0
-            ? 'Aucune séance manquée cette semaine. Continue comme ça !'
-            : `${missed} séance${missed > 1 ? 's' : ''} manquée${missed > 1 ? 's' : ''} cette semaine.`}
+            ? done > 0
+              ? 'Aucune séance manquée cette semaine. Continue comme ça !'
+              : 'Nouvelle semaine, compteur au max. À toi de le garder !'
+            : `${missed} séance${missed > 1 ? 's' : ''} manquée${missed > 1 ? 's' : ''} cette semaine : chaque séance faite compte.`}
         </p>
       </section>
 
+      <div className="stats">
+        <StatTile icon="target" label="Cette semaine" value={done} unit={`/${SESSIONS_PER_WEEK}`} />
+        <StatTile icon="flame" label={streak > 1 ? 'Séances de suite' : 'Série en cours'} value={streak} />
+        <StatTile icon="bolt" label="Au total" value={data.completed.length} />
+      </div>
+
       <Calendar data={data} />
 
-      <section className="card today">
-        <p className="today__eyebrow">{tpl ? 'Séance du jour' : 'Jour de repos'}</p>
-        <h2 className="today__name">{tpl ? tpl.name : 'Repos — laisse ton corps récupérer'}</h2>
-        {!tpl && <p className="today__goal">Envie de bouger quand même ? Une séance de mobilité légère est disponible.</p>}
-        {tpl && <p className="today__goal">{tpl.goal}</p>}
+      <section className={`card today${doneToday ? ' today--done' : ''}`} aria-labelledby="today-title">
+        <div className="today__top">
+          <span className="today__icon" aria-hidden="true">
+            <Icon name={tpl ? tagIcon(session.tag) : 'moon'} size={26} />
+          </span>
+          <div>
+            <p className="today__eyebrow">{tpl ? 'Séance du jour' : 'Jour de repos'}</p>
+            <h2 className="today__name" id="today-title">
+              {tpl ? tpl.name : 'Repos, laisse ton corps récupérer'}
+            </h2>
+          </div>
+        </div>
+        <p className="today__goal">{tpl ? tpl.goal : 'Envie de bouger quand même ? Une séance de mobilité légère est disponible.'}</p>
         <div className="today__meta">
           <span className="pill pill--tag">{session.tag}</span>
           <span className="pill">
-            <Icon name="clock" /> ~{built.minutes} min
+            <Icon name="clock" size={15} /> ~{built.minutes} min
           </span>
           <span className="pill">{built.exercises.length} exercices</span>
           {variants > 0 && <span className="pill">{variants} variante{variants > 1 ? 's' : ''}</span>}
         </div>
         {doneToday && (
           <p className="today__done" role="status">
-            ✓ Séance du jour réalisée. Bravo !
+            <Icon name="check" size={18} /> Séance du jour réalisée. Bravo !
           </p>
         )}
-        <button type="button" className="btn btn--primary btn--block btn--lg" onClick={() => onStart(session)}>
+        <button type="button" className={doneToday ? 'btn btn--ghost btn--block btn--lg' : 'btn btn--primary btn--block btn--lg'} onClick={() => onStart(session)}>
           <Icon name="play" /> {doneToday ? 'Refaire la séance' : tpl ? 'Commencer' : 'Commencer la mobilité'}
         </button>
       </section>
