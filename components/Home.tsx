@@ -28,7 +28,7 @@ const STATE_LABEL: Record<DayState, string> = {
 const LEVEL_ICON: Record<string, IconName> = { good: 'check', warn: 'alert', bad: 'alert' };
 
 /** Compte de 0 à la valeur au premier affichage (désactivé si l'utilisateur réduit les animations). */
-function useCountUp(target: number, ms = 700) {
+export function useCountUp(target: number, ms = 700) {
   const [v, setV] = useState(0);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -53,7 +53,7 @@ function useCountUp(target: number, ms = 700) {
  * Le chiffre et le nombre de segments remplis portent l'information (lisible sans la couleur) ;
  * la couleur et l'icône donnent le niveau (bon / correct / à relancer).
  */
-function RecoveryScore({ score }: { score: number }) {
+export function RecoveryScore({ score }: { score: number }) {
   const shown = useCountUp(score);
   const { level, label } = recoveryLevel(score);
   return (
@@ -76,7 +76,7 @@ function RecoveryScore({ score }: { score: number }) {
   );
 }
 
-function StatTile({ icon, label, value, unit }: { icon: IconName; label: string; value: number | string; unit?: string }) {
+export function StatTile({ icon, label, value, unit }: { icon: IconName; label: string; value: number | string; unit?: string }) {
   return (
     <div className="stat">
       <span className="stat__icon" aria-hidden="true">
@@ -91,7 +91,7 @@ function StatTile({ icon, label, value, unit }: { icon: IconName; label: string;
   );
 }
 
-function Calendar({ data }: { data: PlayerData }) {
+export function Calendar({ data }: { data: PlayerData }) {
   const today = useMemo(() => new Date(), []);
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
