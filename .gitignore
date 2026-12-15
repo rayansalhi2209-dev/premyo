@@ -5,3 +5,5 @@ out
 next-env.d.ts
 *.tsbuildinfo
 premyo-source.zip
+.env*
+!.env.example

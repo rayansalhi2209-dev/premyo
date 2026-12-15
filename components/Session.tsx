@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, tagIcon } from './ui';
+import { ExerciseFigure, targetLabel } from './ExerciseFigure';
+import { visualKey } from '@/lib/exercise-visuals';
 import { buildSession, currentStreak, type SessionTemplate } from '@/lib/program';
 import { EQUIPMENT, type PlayerData } from '@/lib/store';
 
@@ -218,10 +220,15 @@ export function SessionPage({
         <ol className="exlist">
           {exercises.map((e, i) => {
             const isOpen = openEx === i;
+            const vk = visualKey(e.id, e.isVariant);
+            const target = targetLabel(vk);
             return (
               <li key={e.id + i} className={isOpen ? 'excard excard--open' : 'excard'}>
                 <button type="button" className="excard__head" aria-expanded={isOpen} aria-controls={`ex-${i}`} onClick={() => setOpenEx(isOpen ? null : i)}>
                   <span className="excard__num">{i + 1}</span>
+                  <span className="excard__thumb">
+                    <ExerciseFigure vkey={vk} mode="still" />
+                  </span>
                   <span className="excard__title">
                     <strong>{e.name}</strong>
                     <small>
@@ -234,6 +241,12 @@ export function SessionPage({
                   </span>
                 </button>
                 <div className="excard__body" id={`ex-${i}`} hidden={!isOpen}>
+                  {isOpen && (
+                    <figure className="stage stage--card">
+                      <ExerciseFigure vkey={vk} label={`Démonstration du mouvement : ${e.name}`} />
+                      {target && <figcaption className="stage__target">{target}</figcaption>}
+                    </figure>
+                  )}
                   <p>{e.how}</p>
                   {e.isVariant && <p className="excard__variant">Remplace « {e.originalName} » : tu n'as pas le matériel.</p>}
                 </div>
@@ -340,6 +353,9 @@ export function SessionPage({
   const total = phase === 'rest' ? restSeconds : current.seconds;
   const pct = total ? ((total - left) / total) * 100 : 0;
   const upcoming = steps[idx + 1];
+  const shown = phase === 'rest' ? upcoming : current;
+  const shownKey = shown ? visualKey(shown.id, shown.isVariant) : null;
+  const shownTarget = shownKey ? targetLabel(shownKey) : null;
 
   return (
     <div className={`session session--live${phase === 'rest' ? ' session--rest' : ''}`}>
@@ -352,6 +368,13 @@ export function SessionPage({
         Exercice {Math.min(idx + 1, steps.length)}/{steps.length}
         {rounds > 1 && ` · Tour ${current.round}/${rounds}`}
       </p>
+
+      {shownKey && (
+        <figure className={phase === 'rest' ? 'stage stage--live stage--next' : 'stage stage--live'}>
+          <ExerciseFigure key={shownKey + idx} vkey={shownKey} playing={!paused} label={`Démonstration du mouvement : ${shown!.name}`} />
+          {shownTarget && <figcaption className="stage__target">{shownTarget}</figcaption>}
+        </figure>
+      )}
 
       {phase === 'rest' ? (
         <>

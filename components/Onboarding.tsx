@@ -54,7 +54,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
       <button type="button" className="btn btn--primary btn--block btn--lg" onClick={onStart}>
         Créer mon profil
       </button>
-      <p className="welcome__fine">2 minutes · sans compte · tes données restent sur ton téléphone</p>
+      <p className="welcome__fine">2 minutes · 7 jours offerts · tes données restent sur ton téléphone</p>
     </div>
   );
 }

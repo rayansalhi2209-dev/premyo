@@ -39,6 +39,41 @@ Tokens dans `app/globals.css` (aucune couleur en dur dans les composants) :
 - **Codes du foot** : carton jaune = variante d'exercice, carton rouge = séance manquée, numéros d'exercice en contour (flocage), rond central à la craie sur la séance du jour.
 - Icônes de l'app (`app/icon.svg`, `app/apple-icon.png`, `public/icons/`) : P noir sur carré fluo.
 
+## Visuels des exercices
+
+Chaque exercice (et chaque variante) a une démonstration animée : un athlète en pictogramme à la craie, les muscles ciblés en fluo, le matériel dessiné au trait.
+
+- **Aperçu de séance** : vignette fixe (position clé, position de départ en fantôme, trajectoire en pointillés) ; la carte ouverte montre le mouvement en boucle et le muscle ciblé.
+- **Séance en cours** : la démonstration tourne au tempo de l'exercice (ex. Nordic : descente en 3 s ; respiration : inspire 4 s, expire 6 s), se fige en pause, et le repos montre l'exercice suivant.
+- **Mouvement réduit** (réglage du téléphone) : position clé figée avec fantôme et trajectoire, sans animation.
+
+Fichiers :
+
+- `lib/figure.ts` : moteur (squelette, cinématique inverse, interpolation, point d'appui fixe, formes SVG). Aucune dépendance.
+- `lib/exercise-visuals.ts` : positions clés, tempo, matériel et zones de chaque exercice. La variante d'un exercice a la clé `<id>.v`.
+- `components/ExerciseFigure.tsx` : rendu React (animation `requestAnimationFrame`, arrêtée hors écran).
+- `/visuels` : planche de contrôle de tous les visuels (`?mode=demo` pour les voir animés, `?k=nordic,copenhague` pour filtrer). Non reliée au menu.
+
+## Accès payant (Stripe)
+
+L'app est accessible par abonnement, mensuel ou annuel, avec 7 jours d'essai gratuit pour un joueur qui n'a jamais été abonné.
+
+- **Parcours** : bienvenue → inscription en 3 étapes (gratuite) → écran d'abonnement → paiement Stripe (carte demandée, rien n'est prélevé pendant l'essai) → retour dans l'app, accès ouvert.
+- **Pas de base de données ni de compte** : l'abonnement Stripe porte l'identifiant du lien personnel du joueur (`?j=…`) dans ses métadonnées (`player`). L'app retrouve l'abonnement par la recherche Stripe. Ouvrir son lien personnel sur un autre appareil suffit à retrouver son accès.
+- **Hors ligne** : le statut est gardé en cache sur le téléphone jusqu'à la fin de la période payée (plus 3 jours de marge), et revérifié auprès de Stripe toutes les 6 heures au plus.
+- **Gestion** : Réglages → « Mon abonnement » ouvre le portail Stripe (changer de formule, carte, factures, résiliation). Un abonnement résilié reste ouvert jusqu'à la fin de la période payée.
+- **Prix** : lus dans Stripe et affichés tels quels. Pour changer un prix, créer un nouveau prix dans Stripe et mettre à jour la variable d'environnement ; aucun changement de code.
+- **Limite** : le programme d'entraînement est embarqué dans l'app. Le contrôle d'accès arrête l'utilisateur normal, pas quelqu'un qui modifie le code de la page dans son navigateur.
+
+### Mise en place
+
+1. Dans Stripe, créer un produit « PREMYO » avec deux prix récurrents en EUR : un mensuel et un annuel.
+2. Paramètres → Facturation → **Portail client** : enregistrer la configuration (autoriser résiliation, changement de formule entre les deux prix, mise à jour du moyen de paiement).
+3. Conseillé : Paramètres → Facturation → Abonnements et e-mails → activer l'e-mail de rappel avant la fin de l'essai.
+4. Renseigner `STRIPE_SECRET_KEY`, `STRIPE_PRICE_MONTHLY` et `STRIPE_PRICE_YEARLY` (voir `.env.example`) dans `.env.local` et dans Vercel, puis redéployer. Commencer avec les clés de test (`sk_test_…`, carte `4242 4242 4242 4242`).
+
+Routes serveur : `/api/plans` (prix), `/api/checkout` (page de paiement), `/api/access` (statut), `/api/portal` (portail). Code : `lib/billing.ts` (serveur), `lib/access.ts` (types et cache), `components/AccessProvider.tsx`, `Paywall.tsx`, `SubscriptionCard.tsx`.
+
 ## Structure (Next.js App Router)
 
 | Route | Page |
