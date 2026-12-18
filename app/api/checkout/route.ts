@@ -35,6 +35,10 @@ export async function POST(req: Request) {
     const origin = new URL(req.url).origin;
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
+      // Paiement Stripe classique : PREMYO reste le vendeur et déclare sa TVA.
+      // Sans ce réglage, Stripe applique « Managed Payments » (activé par défaut sur le compte),
+      // qui exige un code fiscal sur le produit et fait de Stripe le vendeur officiel.
+      managed_payments: { enabled: false },
       line_items: [{ price, quantity: 1 }],
       client_reference_id: player,
       metadata: { player },
