@@ -74,6 +74,23 @@ L'app est accessible par abonnement, mensuel ou annuel, avec 7 jours d'essai gra
 
 Routes serveur : `/api/plans` (prix), `/api/checkout` (page de paiement), `/api/access` (statut), `/api/portal` (portail). Code : `lib/billing.ts` (serveur), `lib/access.ts` (types et cache), `components/AccessProvider.tsx`, `Paywall.tsx`, `SubscriptionCard.tsx`.
 
+## Programme 45 min (préparateur)
+
+Les joueurs qui choisissent **45 min** reçoivent les séances écrites par le préparateur : 7 séances par semaine calées sur le jour de match (J+1, J+2, J-4, J-3, J-2, J-1, Jour J), sans jour de repos, une version par poste et par matériel. En 15 et 30 min, le programme standard (6 séances + 1 repos) est inchangé.
+
+- **Postes** : Piston → Latéral, Milieu défensif / offensif → Milieu, Avant-centre → Attaquant.
+- **Matériel** : 9 combinaisons prévues. Haltères prioritaires sur l'élastique, vélo et rouleau ajoutés s'ils sont cochés ; sans haltères ni élastique → version sans matériel.
+- **Repli** : si une version manque dans les fichiers (aujourd'hui : Milieu sans matériel), le joueur garde le programme standard.
+- **Lecteur** : la séance suit les blocs du préparateur. Blocs en texte (échauffement, mobilité…) avec minuteur de la durée du bloc ; travail principal série par série, chronométré pour les efforts en secondes, validé par le joueur pour les répétitions, puis repos prévu.
+
+### Mettre à jour les séances
+
+1. Placer les fichiers Pages dans `45 mn/<Poste>/<Matériel>/<séance>.pages` à la racine du projet.
+2. Lancer `node scripts/import-seances-45.cjs "45 mn"` : le script lit les .pages et régénère `lib/program45.json`.
+3. Relire les avertissements affichés, vérifier une séance dans l'app, puis publier.
+
+Les fichiers dont le contenu ne correspond pas au matériel annoncé sont remplacés via `FIXES` dans le script (à retirer une fois le fichier corrigé).
+
 ## Structure (Next.js App Router)
 
 | Route | Page |

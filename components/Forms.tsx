@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { ChipGroup, Field, Icon, tagIcon } from './ui';
+import { usePlayer } from './PlayerProvider';
 import { weekPlan } from '@/lib/program';
+import { program45 } from '@/lib/program45';
 import {
   DAYS,
   DURATIONS,
@@ -15,7 +17,6 @@ import {
   type EquipmentId,
   type Profile,
   type Schedule,
-  emptyPlayer,
 } from '@/lib/store';
 
 interface FormProps<T> {
@@ -188,6 +189,7 @@ export function ScheduleForm({ initial, mode, onSubmit }: FormProps<Schedule>) {
   const [training, setTraining] = useState<Day[]>(initial?.trainingDays ?? []);
   const [match, setMatch] = useState<Day | ''>(initial?.matchDay ?? '');
   const [errors, setErrors] = useState<{ training?: string; match?: string }>({});
+  const { data } = usePlayer();
 
   return (
     <form
@@ -237,7 +239,7 @@ export function ScheduleForm({ initial, mode, onSubmit }: FormProps<Schedule>) {
             variant="round"
           />
         </Field>
-        {match && training.includes(match) && (
+        {match && training.includes(match) && !program45(data) && (
           <p className="note">
             <Icon name="ball" size={16} /> Ce jour-là, la séance d'activation d'avant-match remplace la prévention.
           </p>
@@ -253,7 +255,9 @@ export function ScheduleForm({ initial, mode, onSubmit }: FormProps<Schedule>) {
 
 /** Aperçu en direct de la semaine type générée à partir des jours choisis. */
 function WeekPreview({ training, match }: { training: Day[]; match: Day }) {
-  const plan = weekPlan({ ...emptyPlayer(), schedule: { trainingDays: training, matchDay: match } });
+  // Les données du joueur (poste, durée, matériel) décident du programme : 45 min ou programme standard.
+  const { data } = usePlayer();
+  const plan = weekPlan({ ...data, schedule: { trainingDays: training, matchDay: match } });
   return (
     <section className="card week-preview" aria-labelledby="week-preview-title">
       <h2 className="card__title" id="week-preview-title">

@@ -1,5 +1,6 @@
 // Programme PREMYO : séances prédéfinies, exercices et variantes selon le matériel.
 import { DAYS, type Day, type Duration, type EquipmentId, type PlayerData, addDays, dayIndex, startOfWeek, toISO } from './store';
+import { type Block45, type DayCode, type Session45, DAY_CODES, dayLabel, program45 } from './program45';
 
 export interface Exercise {
   id: string;
@@ -20,7 +21,20 @@ export interface SessionTemplate {
   tag: 'Prévention' | 'Récupération' | 'Mobilité';
   goal: string;
   exercises: Exercise[];
+  /** Séance du programme 45 min : déroulé en blocs (échauffement, travail en séries, mobilité…) */
+  blocks?: Block45[];
+  day?: DayCode;
 }
+
+const TAG_45: Record<DayCode, SessionTemplate['tag']> = {
+  'J+1': 'Récupération',
+  'J+2': 'Prévention',
+  'J-4': 'Prévention',
+  'J-3': 'Prévention',
+  'J-2': 'Prévention',
+  'J-1': 'Mobilité',
+  J: 'Mobilité',
+};
 
 const EX: Record<string, Exercise> = {
   velo: {
@@ -267,8 +281,10 @@ export const SESSIONS: Record<string, SessionTemplate> = {
   },
 };
 
-/** Nombre de séances prévues par semaine (une journée de repos). */
-export const SESSIONS_PER_WEEK = 6;
+/** Nombre de séances prévues par semaine : 7 avec le programme 45 min, sinon 6 (une journée de repos). */
+export function sessionsPerWeek(data: PlayerData): number {
+  return program45(data) ? 7 : 6;
+}
 
 /**
  * Plan de la semaine : 6 séances + 1 jour de repos.
@@ -279,8 +295,10 @@ export const SESSIONS_PER_WEEK = 6;
  * - autres jours : mobilité puis gainage
  */
 export function weekPlan(data: PlayerData): (SessionTemplate | null)[] {
-  const plan: (SessionTemplate | null | undefined)[] = new Array(7).fill(undefined);
   const matchIdx = data.schedule?.matchDay ? DAYS.indexOf(data.schedule.matchDay as Day) : 5; // samedi par défaut
+  const p45 = program45(data);
+  if (p45) return weekPlan45(p45, matchIdx);
+  const plan: (SessionTemplate | null | undefined)[] = new Array(7).fill(undefined);
   plan[matchIdx] = SESSIONS.activation;
   plan[(matchIdx + 1) % 7] = SESSIONS.recup;
   // Repos : le surlendemain du match, sauf si c'est un jour d'entraînement —
@@ -311,6 +329,33 @@ export function weekPlan(data: PlayerData): (SessionTemplate | null)[] {
   return plan as (SessionTemplate | null)[];
 }
 
+/**
+ * Programme 45 min : une séance chaque jour, J+1 le lendemain du match et ainsi de suite
+ * jusqu'au Jour J. Les entraînements en club ne changent pas le plan (choix du préparateur).
+ */
+function weekPlan45(sessions: Session45[], matchIdx: number): SessionTemplate[] {
+  const plan: SessionTemplate[] = new Array(7);
+  for (const s of sessions) {
+    // J+1 → 1 jour après le match … J-1 → 6 jours après, Jour J → le jour même
+    const offset = (DAY_CODES.indexOf(s.day) + 1) % 7;
+    plan[(matchIdx + offset) % 7] = {
+      id: `j45:${s.day}`,
+      name: s.title,
+      tag: TAG_45[s.day],
+      goal: `${s.day === 'J' ? 'Jour J' : s.day} · ${dayLabel(s.day)}`,
+      exercises: [],
+      blocks: s.blocks,
+      day: s.day,
+    };
+  }
+  return plan;
+}
+
+/** Retrouve une séance par son identifiant (lien /seance?s=…), y compris celles du programme 45 min. */
+export function sessionById(data: PlayerData, id: string): SessionTemplate | null {
+  return SESSIONS[id] ?? weekPlan(data).find((s) => s?.id === id) ?? null;
+}
+
 export function sessionForDate(data: PlayerData, date: Date): SessionTemplate | null {
   return weekPlan(data)[dayIndex(date)];
 }
@@ -327,6 +372,7 @@ export interface ResolvedExercise extends Omit<Exercise, 'variant'> {
 
 /** Applique le format et remplace les exercices dont le matériel manque par leur variante. */
 export function buildSession(data: PlayerData, tpl: SessionTemplate): { exercises: ResolvedExercise[]; rounds: number; minutes: number } {
+  if (tpl.blocks) return { exercises: [], rounds: 1, minutes: Math.round(tpl.blocks.reduce((s, b) => s + b.seconds, 0) / 60) };
   const owned = new Set(data.availability?.noEquipment ? [] : data.availability?.equipment ?? []);
   const target = (data.availability?.duration || 15) * 60;
   const exercises = tpl.exercises.slice(0, exerciseCount(data.availability?.duration ?? 15)).map<ResolvedExercise>((ex) => {
@@ -345,9 +391,10 @@ export function buildSession(data: PlayerData, tpl: SessionTemplate): { exercise
 
 export type RecoveryLevel = 'good' | 'warn' | 'bad';
 
-export function recoveryLevel(score: number): { level: RecoveryLevel; label: string } {
-  if (score >= 5) return { level: 'good', label: 'Excellente' };
-  if (score >= 3) return { level: 'warn', label: 'Correcte' };
+/** Niveau selon le nombre de séances manquées : 0-1 excellente, 2-3 correcte, au-delà à relancer. */
+export function recoveryLevel(score: number, total = 6): { level: RecoveryLevel; label: string } {
+  if (score >= total - 1) return { level: 'good', label: 'Excellente' };
+  if (score >= total - 3) return { level: 'warn', label: 'Correcte' };
   return { level: 'bad', label: 'À relancer' };
 }
 
@@ -401,5 +448,5 @@ export function recoveryScore(data: PlayerData, today = new Date()): { score: nu
     // une séance n'est « manquée » que si le joueur était déjà inscrit ce jour-là
     if (i < dayIndex(today) && plan[i] && !done.has(iso) && iso >= toISO(new Date(data.createdAt))) missed++;
   }
-  return { score: Math.max(0, SESSIONS_PER_WEEK - missed), missed, done: doneCount };
+  return { score: Math.max(0, sessionsPerWeek(data) - missed), missed, done: doneCount };
 }

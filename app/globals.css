@@ -2380,3 +2380,52 @@ button {
     display: none;
   }
 }
+
+/* Séances en blocs (programme 45 min) : consignes du préparateur et exercices en séries */
+.blocklist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--sp-2);
+}
+.blocklist li {
+  position: relative;
+  padding-left: 14px;
+  line-height: 1.45;
+}
+.blocklist li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 6px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+.blocklist--work li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px var(--sp-3);
+}
+.blocklist--work strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.blocklist--notes {
+  margin-top: var(--sp-3);
+  font-style: italic;
+}
+.blocklist--live {
+  margin: 0 auto var(--sp-4);
+  max-width: 44ch;
+  text-align: left;
+  color: var(--muted);
+}
+.live__self {
+  margin: var(--sp-5) 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}

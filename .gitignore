@@ -7,3 +7,6 @@ next-env.d.ts
 premyo-source.zip
 .env*
 !.env.example
+
+# Fichiers sources du préparateur (Pages) : seul lib/program45.json est versionné
+/45 mn/

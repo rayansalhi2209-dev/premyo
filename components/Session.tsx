@@ -4,85 +4,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, tagIcon } from './ui';
 import { ExerciseFigure, targetLabel } from './ExerciseFigure';
 import { visualKey } from '@/lib/exercise-visuals';
-import { buildSession, currentStreak, type SessionTemplate } from '@/lib/program';
-import { EQUIPMENT, type PlayerData } from '@/lib/store';
+import { buildSession } from '@/lib/program';
+import { EQUIPMENT } from '@/lib/store';
+import { BlockSession } from './BlockSession';
+import { SessionDone, beep, buzz, fmt, useWakeLock, type SessionProps } from './SessionShared';
 
 type Phase = 'overview' | 'ready' | 'work' | 'rest' | 'done';
 
-const FEELINGS = [
-  { v: 1, label: 'Très dur' },
-  { v: 2, label: 'Dur' },
-  { v: 3, label: 'Correct' },
-  { v: 4, label: 'Facile' },
-  { v: 5, label: 'Très facile' },
-];
-
-let audioCtx: AudioContext | null = null;
-function beep(enabled: boolean, freq = 880, ms = 160) {
-  if (!enabled) return;
-  try {
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    audioCtx = audioCtx ?? new Ctx();
-    const ctx = audioCtx;
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.type = 'sine';
-    o.frequency.value = freq;
-    g.gain.setValueAtTime(0.0001, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + ms / 1000);
-    o.connect(g).connect(ctx.destination);
-    o.start();
-    o.stop(ctx.currentTime + ms / 1000);
-  } catch {
-    /* audio indisponible */
-  }
+/** Séance en blocs (programme 45 min) ou séance classique en tours. */
+export function SessionPage(props: SessionProps) {
+  return props.tpl.blocks ? <BlockSession {...props} blocks={props.tpl.blocks} /> : <RoundSession {...props} />;
 }
 
-function buzz(enabled: boolean, pattern: number | number[]) {
-  if (enabled && 'vibrate' in navigator) navigator.vibrate(pattern);
-}
-
-/** Garde l'écran allumé pendant la séance (si le navigateur le permet). */
-function useWakeLock(active: boolean) {
-  useEffect(() => {
-    if (!active || !('wakeLock' in navigator)) return;
-    let lock: WakeLockSentinel | null = null;
-    let cancelled = false;
-    const request = () =>
-      navigator.wakeLock
-        .request('screen')
-        .then((l) => {
-          if (cancelled) l.release();
-          else lock = l;
-        })
-        .catch(() => {});
-    request();
-    const onVis = () => document.visibilityState === 'visible' && request();
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      cancelled = true;
-      document.removeEventListener('visibilitychange', onVis);
-      lock?.release().catch(() => {});
-    };
-  }, [active]);
-}
-
-const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-
-export function SessionPage({
-  data,
-  tpl,
-  onExit,
-  onComplete,
-  onFeedback,
-}: {
-  data: PlayerData;
-  tpl: SessionTemplate;
-  onExit: () => void;
-  onComplete: () => void;
-  onFeedback: (value: number) => void;
-}) {
+function RoundSession({ data, tpl, onExit, onComplete, onFeedback }: SessionProps) {
   // Le contenu de la séance est figé au lancement (la validation ne doit pas le recalculer).
   const [{ exercises, rounds, minutes }] = useState(() => buildSession(data, tpl));
   const steps = useMemo(() => Array.from({ length: rounds }, (_, r) => exercises.map((e) => ({ ...e, round: r + 1 }))).flat(), [exercises, rounds]);
@@ -91,7 +25,6 @@ export function SessionPage({
   const [left, setLeft] = useState(0);
   const [paused, setPaused] = useState(false);
   const [openEx, setOpenEx] = useState<number | null>(null);
-  const [feeling, setFeeling] = useState<number | null>(null);
   const { sound, vibration, restSeconds } = data.settings;
   const completedRef = useRef(false);
   const startedAt = useRef(0);
@@ -268,70 +201,7 @@ export function SessionPage({
   }
 
   // ---------------- Fin ----------------
-  if (phase === 'done') {
-    const realMin = Math.max(1, Math.round((Date.now() - startedAt.current) / 60000));
-    const streak = currentStreak(data);
-    return (
-      <div className="session session--done">
-        <div className="confetti" aria-hidden="true">
-          {Array.from({ length: 18 }, (_, i) => (
-            <i key={i} style={{ ['--i' as string]: i }} />
-          ))}
-        </div>
-        <div className="done__badge" aria-hidden="true">
-          <Icon name="check" size={52} />
-        </div>
-        <h1 className="page-title">Séance validée !</h1>
-        <p className="muted">Un point vert de plus sur ton calendrier.</p>
-        <dl className="facts facts--center">
-          <div>
-            <dt>Durée</dt>
-            <dd>{realMin} min</dd>
-          </div>
-          <div>
-            <dt>Exercices</dt>
-            <dd>{steps.length}</dd>
-          </div>
-          <div>
-            <dt>Série</dt>
-            <dd>
-              {streak} <Icon name="flame" size={16} />
-            </dd>
-          </div>
-        </dl>
-
-        <fieldset className="feel">
-          <legend>Comment tu te sens ?</legend>
-          <div className="feel__row">
-            {FEELINGS.map((f) => (
-              <button
-                key={f.v}
-                type="button"
-                className={feeling === f.v ? 'feel__btn feel__btn--on' : 'feel__btn'}
-                aria-pressed={feeling === f.v}
-                onClick={() => {
-                  setFeeling(f.v);
-                  onFeedback(f.v);
-                }}
-              >
-                <span className="feel__bar" aria-hidden="true" style={{ ['--h' as string]: `${f.v * 20}%` }} />
-                {f.label}
-              </button>
-            ))}
-          </div>
-          {feeling && (
-            <p className="feel__thanks" role="status">
-              Noté, merci !
-            </p>
-          )}
-        </fieldset>
-
-        <button type="button" className="btn btn--primary btn--block btn--lg" onClick={onExit}>
-          Retour à l'accueil
-        </button>
-      </div>
-    );
-  }
+  if (phase === 'done') return <SessionDone data={data} startedAt={startedAt.current} count={steps.length} onExit={onExit} onFeedback={onFeedback} />;
 
   // ---------------- Compte à rebours ----------------
   if (phase === 'ready') {

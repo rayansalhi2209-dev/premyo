@@ -4,13 +4,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { Icon, tagIcon, type IconName } from './ui';
 import {
   SESSIONS,
-  SESSIONS_PER_WEEK,
   buildSession,
   currentStreak,
   dayState,
   recoveryLevel,
   recoveryScore,
   sessionForDate,
+  sessionsPerWeek,
   type DayState,
   type SessionTemplate,
 } from '@/lib/program';
@@ -49,25 +49,25 @@ function useCountUp(target: number, ms = 700) {
 }
 
 /**
- * Score de récupération : 6 segments = 6 séances de la semaine.
+ * Score de récupération : un segment par séance prévue dans la semaine (6, ou 7 avec le programme 45 min).
  * Le chiffre et le nombre de segments remplis portent l'information (lisible sans la couleur) ;
  * la couleur et l'icône donnent le niveau (bon / correct / à relancer).
  */
-function RecoveryScore({ score }: { score: number }) {
+function RecoveryScore({ score, total }: { score: number; total: number }) {
   const shown = useCountUp(score);
-  const { level, label } = recoveryLevel(score);
+  const { level, label } = recoveryLevel(score, total);
   return (
-    <div className={`score score--${level}`} role="meter" aria-label="Récupération de la semaine" aria-valuemin={0} aria-valuemax={SESSIONS_PER_WEEK} aria-valuenow={score} aria-valuetext={`${score} sur ${SESSIONS_PER_WEEK}, ${label}`}>
+    <div className={`score score--${level}`} role="meter" aria-label="Récupération de la semaine" aria-valuemin={0} aria-valuemax={total} aria-valuenow={score} aria-valuetext={`${score} sur ${total}, ${label}`}>
       <strong className="score__num" aria-hidden="true">
         {shown}
-        <small>/{SESSIONS_PER_WEEK}</small>
+        <small>/{total}</small>
       </strong>
       <div className="score__side" aria-hidden="true">
         <span className="score__label">
           <Icon name={LEVEL_ICON[level]} size={14} /> {label}
         </span>
-        <div className="score__bars">
-          {Array.from({ length: SESSIONS_PER_WEEK }, (_, i) => (
+        <div className="score__bars" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
+          {Array.from({ length: total }, (_, i) => (
             <i key={i} className={i < shown ? 'on' : undefined} style={{ transitionDelay: `${i * 60}ms` }} />
           ))}
         </div>
@@ -203,6 +203,7 @@ function Calendar({ data }: { data: PlayerData }) {
 export function Home({ data, onStart }: { data: PlayerData; onStart: (s: SessionTemplate) => void }) {
   const today = new Date();
   const { score, missed, done } = recoveryScore(data, today);
+  const perWeek = sessionsPerWeek(data);
   const streak = currentStreak(data, today);
   const tpl = sessionForDate(data, today);
   const doneToday = data.completed.includes(toISO(today));
@@ -216,7 +217,7 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
         <p className="hero__date">{formatLongDate(today)}</p>
         <h1 className="hero__hello">Bonjour {data.profile?.firstName},</h1>
         <p className="hero__text">aujourd'hui ta récupération est de</p>
-        <RecoveryScore score={score} />
+        <RecoveryScore score={score} total={perWeek} />
         <p className="hero__note">
           {missed === 0
             ? done > 0
@@ -227,7 +228,7 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
       </section>
 
       <div className="stats">
-        <StatTile icon="target" label="Cette semaine" value={done} unit={`/${SESSIONS_PER_WEEK}`} />
+        <StatTile icon="target" label="Cette semaine" value={done} unit={`/${perWeek}`} />
         <StatTile icon="flame" label={streak > 1 ? 'Séances de suite' : 'Série en cours'} value={streak} />
         <StatTile icon="bolt" label="Au total" value={data.completed.length} />
       </div>
@@ -252,7 +253,7 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
           <span className="pill">
             <Icon name="clock" size={15} /> ~{built.minutes} min
           </span>
-          <span className="pill">{built.exercises.length} exercices</span>
+          <span className="pill">{session.blocks ? `${session.blocks.length} étapes` : `${built.exercises.length} exercices`}</span>
           {variants > 0 && <span className="pill">{variants} variante{variants > 1 ? 's' : ''}</span>}
         </div>
         {doneToday && (
