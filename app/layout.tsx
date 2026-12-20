@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/archivo/wdth-italic.css';
 import './globals.css';
-import { AccessProvider } from '@/components/AccessProvider';
 import { PlayerProvider } from '@/components/PlayerProvider';
 import { THEME_BOOT_SCRIPT } from '@/lib/store';
 
@@ -32,7 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <PlayerProvider>
-          <AccessProvider>{children}</AccessProvider>
+          {children}
         </PlayerProvider>
       </body>
     </html>

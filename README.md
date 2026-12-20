@@ -54,26 +54,6 @@ Fichiers :
 - `components/ExerciseFigure.tsx` : rendu React (animation `requestAnimationFrame`, arrêtée hors écran).
 - `/visuels` : planche de contrôle de tous les visuels (`?mode=demo` pour les voir animés, `?k=nordic,copenhague` pour filtrer). Non reliée au menu.
 
-## Accès payant (Stripe)
-
-L'app est accessible par abonnement, mensuel ou annuel, avec 7 jours d'essai gratuit pour un joueur qui n'a jamais été abonné.
-
-- **Parcours** : bienvenue → inscription en 3 étapes (gratuite) → écran d'abonnement → paiement Stripe (carte demandée, rien n'est prélevé pendant l'essai) → retour dans l'app, accès ouvert.
-- **Pas de base de données ni de compte** : l'abonnement Stripe porte l'identifiant du lien personnel du joueur (`?j=…`) dans ses métadonnées (`player`). L'app retrouve l'abonnement par la recherche Stripe. Ouvrir son lien personnel sur un autre appareil suffit à retrouver son accès.
-- **Hors ligne** : le statut est gardé en cache sur le téléphone jusqu'à la fin de la période payée (plus 3 jours de marge), et revérifié auprès de Stripe toutes les 6 heures au plus.
-- **Gestion** : Réglages → « Mon abonnement » ouvre le portail Stripe (changer de formule, carte, factures, résiliation). Un abonnement résilié reste ouvert jusqu'à la fin de la période payée.
-- **Prix** : lus dans Stripe et affichés tels quels. Pour changer un prix, créer un nouveau prix dans Stripe et mettre à jour la variable d'environnement ; aucun changement de code.
-- **Limite** : le programme d'entraînement est embarqué dans l'app. Le contrôle d'accès arrête l'utilisateur normal, pas quelqu'un qui modifie le code de la page dans son navigateur.
-
-### Mise en place
-
-1. Dans Stripe, créer un produit « PREMYO » avec deux prix récurrents en EUR : un mensuel et un annuel.
-2. Paramètres → Facturation → **Portail client** : enregistrer la configuration (autoriser résiliation, changement de formule entre les deux prix, mise à jour du moyen de paiement).
-3. Conseillé : Paramètres → Facturation → Abonnements et e-mails → activer l'e-mail de rappel avant la fin de l'essai.
-4. Renseigner `STRIPE_SECRET_KEY`, `STRIPE_PRICE_MONTHLY` et `STRIPE_PRICE_YEARLY` (voir `.env.example`) dans `.env.local` et dans Vercel, puis redéployer. Commencer avec les clés de test (`sk_test_…`, carte `4242 4242 4242 4242`).
-
-Routes serveur : `/api/plans` (prix), `/api/checkout` (page de paiement), `/api/access` (statut), `/api/portal` (portail). Code : `lib/billing.ts` (serveur), `lib/access.ts` (types et cache), `components/AccessProvider.tsx`, `Paywall.tsx`, `SubscriptionCard.tsx`.
-
 ## Programme 45 min (préparateur)
 
 Les joueurs qui choisissent **45 min** reçoivent les séances écrites par le préparateur : 7 séances par semaine calées sur le jour de match (J+1, J+2, J-4, J-3, J-2, J-1, Jour J), sans jour de repos, une version par poste et par matériel. En 15 et 30 min, le programme standard (6 séances + 1 repos) est inchangé.

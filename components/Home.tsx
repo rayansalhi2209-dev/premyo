@@ -242,7 +242,7 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
           </span>
           <div>
             <p className="today__eyebrow">{tpl ? 'Séance du jour' : 'Jour de repos'}</p>
-            <h2 className="today__name" id="today-title">
+            <h2 className={tpl && tpl.name.length > 28 ? 'today__name today__name--long' : 'today__name'} id="today-title">
               {tpl ? tpl.name : 'Repos, laisse ton corps récupérer'}
             </h2>
           </div>

@@ -40,6 +40,8 @@ function buildSteps(blocks: Block45[], defaultRest: number): Step[] {
 /** 90 → « 1 min 30 », 45 → « 45 s », 600 → « 10 min » */
 const dur = (s: number) => (s % 60 ? (s >= 60 ? `${Math.floor(s / 60)} min ${s % 60}` : `${s} s`) : `${s / 60} min`);
 const workLine = (w: Work45) => `${w.sets} × ${w.reps}`;
+/** « 4 » → « 4 répétitions », « 6-8 / jambe » → « 6-8 répétitions / jambe » ; le reste tel quel. */
+const repsLabel = (r: string) => r.replace(/^(\d+(?:\s*[-–]\s*\d+)?)(?=\s*(?:\/|$))/, (n) => `${n} répétition${n === '1' ? '' : 's'}`);
 
 export function BlockSession({ data, tpl, blocks, onExit, onComplete, onFeedback }: SessionProps & { blocks: Block45[] }) {
   const { sound, vibration, restSeconds } = data.settings;
@@ -263,8 +265,8 @@ export function BlockSession({ data, tpl, blocks, onExit, onComplete, onFeedback
             Série {step.set}/{step.work.sets}
           </p>
           <h1 className="live__name">{step.work.name}</h1>
-          <p className="live__reps">{step.work.reps}</p>
-          {step.notes.length > 0 && step.set === 1 && <p className="live__how">{step.notes.join(' ')}</p>}
+          <p className="live__reps">{repsLabel(step.work.reps)}</p>
+          {step.notes.length > 0 && step.set === 1 && blocks[step.block].work[0] === step.work && <p className="live__how">{step.notes.join(' ')}</p>}
         </>
       ) : (
         <>
@@ -293,7 +295,7 @@ export function BlockSession({ data, tpl, blocks, onExit, onComplete, onFeedback
 
       {step.kind !== 'rest' && upcoming && <p className="live__next">Ensuite : {nextLabel(upcoming)}</p>}
 
-      <div className="live__actions">
+      <div className={step.seconds > 0 ? 'live__actions' : 'live__actions live__actions--single'}>
         {step.seconds > 0 && (
           <button type="button" className="btn btn--ghost" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
             <Icon name={paused ? 'play' : 'pause'} size={18} /> {paused ? 'Reprendre' : 'Pause'}

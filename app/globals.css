@@ -368,185 +368,7 @@ button {
   color: var(--muted);
 }
 
-/* ============ Abonnement ============ */
-.paywall {
-  padding-top: calc(var(--sp-4) + env(safe-area-inset-top));
-}
-.paywall__head {
-  display: flex;
-  justify-content: center;
-  padding: var(--sp-2) 0 var(--sp-4);
-}
-.paywall__eyebrow {
-  display: inline-block;
-  margin: 0;
-  padding: var(--sp-1) 10px;
-  border-radius: var(--r-full);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: var(--fs-xs);
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.paywall__title {
-  margin-top: var(--sp-3);
-}
-.paywall__list {
-  margin-bottom: var(--sp-5);
-}
-.paywall__list li {
-  padding: var(--sp-3) 0;
-}
-.plans {
-  border: 0;
-  padding: 0;
-  margin: 0 0 var(--sp-3);
-  min-width: 0;
-  display: grid;
-  gap: var(--sp-2);
-}
-.plan {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) auto;
-  grid-template-areas:
-    'radio name price'
-    '. hint hint';
-  column-gap: var(--sp-3);
-  row-gap: 2px;
-  align-items: center;
-  padding: var(--sp-4);
-  border-radius: var(--r-md);
-  border: 1.5px solid var(--line);
-  background: var(--surface);
-  cursor: pointer;
-  transition: border-color var(--t-fast), background var(--t-fast);
-}
-.plan:hover {
-  border-color: var(--line-strong);
-}
-.plan--on,
-.plan--on:hover {
-  border-color: var(--accent);
-  background: linear-gradient(150deg, var(--accent-soft), transparent 75%), var(--surface);
-}
-.plan:has(input:focus-visible) {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-.plan__radio {
-  grid-area: radio;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 2px solid var(--line-strong);
-  display: grid;
-  place-items: center;
-  transition: border-color var(--t-fast);
-}
-.plan__radio::after {
-  content: '';
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--accent);
-  opacity: 0;
-  transform: scale(0.4);
-  transition: opacity var(--t-fast), transform var(--t-base) var(--ease-out);
-}
-.plan--on .plan__radio {
-  border-color: var(--accent);
-}
-.plan--on .plan__radio::after {
-  opacity: 1;
-  transform: none;
-}
-.plan__name {
-  grid-area: name;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-weight: 700;
-}
-.plan__save {
-  padding: 2px 7px;
-  border-radius: 3px;
-  background: var(--action);
-  color: var(--on-action);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-}
-.plan__price {
-  grid-area: price;
-  font-family: var(--display);
-  font-stretch: var(--display-width);
-  font-weight: 800;
-  font-size: var(--fs-lg);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.plan__price small {
-  font-family: var(--font);
-  font-stretch: normal;
-  font-weight: 500;
-  font-size: var(--fs-sm);
-  color: var(--muted);
-}
-.plan__hint {
-  grid-area: hint;
-  font-size: var(--fs-sm);
-  color: var(--muted);
-}
-.plan--skeleton {
-  min-height: 78px;
-  border-color: transparent;
-  cursor: default;
-  animation: pulse 1.4s ease-in-out infinite;
-}
-.paywall__timeline {
-  margin: 0 0 var(--sp-3);
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-md);
-  border: 1px dashed var(--line-strong);
-  display: grid;
-  gap: var(--sp-2);
-  font-size: var(--fs-sm);
-}
-.paywall__timeline div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--sp-3);
-}
-.paywall__timeline dt {
-  color: var(--muted);
-}
-.paywall__timeline dd {
-  margin: 0;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.paywall__timeline div:first-child dd {
-  color: var(--accent);
-}
-.paywall__actions {
-  display: grid;
-  gap: var(--sp-2);
-  margin-top: var(--sp-4);
-  text-align: center;
-}
-.paywall__actions .welcome__fine {
-  margin: 0;
-}
-.paywall__restore {
-  margin-top: var(--sp-2);
-  text-align: center;
-}
-.paywall__restore .muted {
-  margin: 0 auto;
-  max-width: 36ch;
-}
+/* ============ États communs ============ */
 .note--bad {
   background: var(--bad-soft);
   margin: 0 0 var(--sp-3);
@@ -570,27 +392,11 @@ button {
   cursor: default;
   transform: none;
 }
-.card--sub .card__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2);
-}
-.card--sub .card__title > span:first-child {
-  white-space: nowrap;
-}
 .card__title .pill {
   font-family: var(--font);
   font-stretch: normal;
   font-size: var(--fs-xs);
   text-transform: none;
-}
-.card--sub .muted {
-  margin-bottom: var(--sp-4);
-}
-.card--sub .note--bad {
-  margin-top: calc(-1 * var(--sp-2));
 }
 .pill--warn {
   background: color-mix(in srgb, var(--warn) 16%, transparent);
@@ -1571,6 +1377,9 @@ button {
   gap: 14px;
   align-items: flex-start;
 }
+.today__top > div {
+  min-width: 0;
+}
 .today__icon {
   flex-shrink: 0;
   width: 52px;
@@ -1599,7 +1408,14 @@ button {
   letter-spacing: -0.02em;
   text-transform: uppercase;
   text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: auto;
   margin: var(--sp-1) 0 0;
+}
+/* Titres longs du programme 45 min (« Renforcement des quadriceps, adducteurs et… ») */
+.today__name--long {
+  font-size: var(--fs-lg);
+  line-height: 1.05;
 }
 .today__goal {
   color: var(--muted);
@@ -2115,6 +1931,9 @@ button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
   gap: 10px;
+}
+.live__actions--single {
+  grid-template-columns: minmax(0, 1fr);
 }
 .live__quit {
   margin-top: var(--sp-3);
