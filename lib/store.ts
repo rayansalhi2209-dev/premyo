@@ -83,7 +83,8 @@ const LAST_ID_KEY = 'premyo:lastId';
 function randomId(): string {
   const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
   let out = '';
-  const bytes = new Uint8Array(8);
+  // 12 caractères : le lien personnel donne accès aux données du joueur, il doit être impossible à deviner.
+  const bytes = new Uint8Array(12);
   crypto.getRandomValues(bytes);
   bytes.forEach((b) => (out += alphabet[b % alphabet.length]));
   return out;

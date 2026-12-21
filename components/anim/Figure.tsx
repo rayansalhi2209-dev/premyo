@@ -114,6 +114,9 @@ export function Figure({ sk, targets }: { sk: Skeleton; targets: string[] }) {
       thighA = antIsInner ? inner : 'quads';
       thighB = antIsInner ? 'quads' : inner;
       shinA = shinB = 'calves';
+    } else if (has('adductors', side)) {
+      // De profil, l'intérieur de la cuisse se devine sur sa moitié arrière.
+      thighB = 'adductors';
     }
     const outward = fv ? mul([lg.base[0] - sk.hip[0], lg.base[1] - sk.hip[1]], 1.1) : ([0, 0] as Vec);
     return (
@@ -145,7 +148,7 @@ export function Figure({ sk, targets }: { sk: Skeleton; targets: string[] }) {
         {joint('elbow', am.joint, 6.4, front)}
         {joint('hand', am.end, 6, front)}
         {seg('ua', { p1: am.base, p2: am.joint, w1: 8.6, w2: 6.4, ant: -1, front, back }, 'biceps', fv ? 'biceps' : 'triceps', side)}
-        {joint('sh', am.base, 8.8, front)}
+        {joint('sh', am.base, 8.8, tone('shoulder', side, front)[0])}
       </g>
     );
   };

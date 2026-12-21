@@ -21,12 +21,12 @@ export interface ExerciseAnimDef {
   front?: (sk: Skeleton) => ReactNode;
 }
 
-const G = 330;
-const mat = (x1: number, x2: number) => <rect x={x1} y={G - 2} width={x2 - x1} height={5} rx={2.5} fill="#e2e2e5" />;
-const loop = (frames: Omit<Keyframe, 'at'>[], ats: number[]): Keyframe[] => frames.map((f, i) => ({ ...f, at: ats[i] }));
+export const G = 330;
+export const mat = (x1: number, x2: number) => <rect x={x1} y={G - 2} width={x2 - x1} height={5} rx={2.5} fill="#e2e2e5" />;
+export const loop = (frames: Omit<Keyframe, 'at'>[], ats: number[]): Keyframe[] => frames.map((f, i) => ({ ...f, at: ats[i] }));
 
 // ---------- Chat-vache : à quatre pattes, dos enroulé (expire) puis creusé (inspire)
-const cvBase = (sp: [number, number], head: number, tension: Record<string, number>): Pose => ({
+export const cvBase = (sp: [number, number], head: number, tension: Record<string, number>): Pose => ({
   root: [150, 250],
   sp,
   head,
@@ -162,7 +162,7 @@ const rotationThoracique: ExerciseAnimDef = {
 };
 
 // ---------- Mobilité chevilles : face au mur, le genou avant va vers le mur, talon au sol
-const WALL = 304;
+export const WALL = 304;
 const chBase = (root: [number, number], sp: [number, number], hand: [number, number], t: number): Pose => ({
   root,
   sp,
@@ -320,17 +320,17 @@ const respiration: ExerciseAnimDef = {
 // Séances 45 min : démonstrations de tous les autres exercices.
 // =====================================================================
 
-const RAD = Math.PI / 180;
-const at = (c: Vec, a: number, r: number): Vec => [c[0] + r * Math.cos(a * RAD), c[1] + r * Math.sin(a * RAD)];
-const ease = (k: number) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, k)))) / 2;
+export const RAD = Math.PI / 180;
+export const at = (c: Vec, a: number, r: number): Vec => [c[0] + r * Math.cos(a * RAD), c[1] + r * Math.sin(a * RAD)];
+export const ease = (k: number) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, k)))) / 2;
 /** Positions échantillonnées à vitesse constante à partir d'une fonction du temps (mouvements continus). */
-const sampled = (fn: (u: number) => Pose, n = 24): Keyframe[] => Array.from({ length: n + 1 }, (_, i) => ({ at: i / n, pose: fn(i / n) }));
-const INK = '#2b2b2f';
-const FRAME = '#d3d3d8';
-const PALE = '#e4e4e7';
-const EDGE = '#cfcfd3';
+export const sampled = (fn: (u: number) => Pose, n = 24): Keyframe[] => Array.from({ length: n + 1 }, (_, i) => ({ at: i / n, pose: fn(i / n) }));
+export const INK = '#2b2b2f';
+export const FRAME = '#d3d3d8';
+export const PALE = '#e4e4e7';
+export const EDGE = '#cfcfd3';
 /** Haltère tenu en prise neutre, vu de profil : poignée horizontale et deux disques. */
-const dumbbell = (p: Vec) => (
+export const dumbbell = (p: Vec) => (
   <g fill={INK}>
     <rect x={p[0] - 13} y={p[1] - 2} width={26} height={4} rx={2} fill="#4a4a50" />
     <rect x={p[0] - 17} y={p[1] - 9} width={7} height={18} rx={2} />
@@ -338,7 +338,7 @@ const dumbbell = (p: Vec) => (
   </g>
 );
 /** Élastique en travers d'une cuisse, juste au-dessus du genou. */
-const kneeBand = (leg: Skeleton['legs'][number]) => {
+export const kneeBand = (leg: Skeleton['legs'][number]) => {
   const k = 0.8;
   const c: Vec = [leg.base[0] + (leg.joint[0] - leg.base[0]) * k, leg.base[1] + (leg.joint[1] - leg.base[1]) * k];
   const a = Math.atan2(leg.joint[1] - leg.base[1], leg.joint[0] - leg.base[0]) / RAD + 90;
@@ -346,7 +346,7 @@ const kneeBand = (leg: Skeleton['legs'][number]) => {
   const p2 = at(c, a + 180, 11);
   return <path d={`M${p1[0]} ${p1[1]} L${p2[0]} ${p2[1]}`} stroke={INK} strokeWidth={5} strokeLinecap="round" />;
 };
-const standArms: [Limb, Limb] = [{ a: [92, 90] }, { a: [88, 90] }];
+export const standArms: [Limb, Limb] = [{ a: [92, 90] }, { a: [88, 90] }];
 
 // ---------- Vélo d'appartement : pédalage souple, vitesse constante
 const CRANK: Vec = [220, 290];
@@ -410,7 +410,7 @@ const velo: ExerciseAnimDef = {
 };
 
 // ---------- Marche active sur place : genoux qui montent, bras qui balancent
-const march = (near: boolean | null): Pose => ({
+export const march = (near: boolean | null): Pose => ({
   root: [200, near === null ? 179 : 177],
   sp: [-89, -90],
   head: -88,
@@ -532,7 +532,7 @@ const etirementMollets: ExerciseAnimDef = {
 
 // ---------- Nordic hamstring : à genoux, chevilles bloquées, le buste descend d'un bloc, les mains rattrapent
 const KNEE: Vec = [150, 321];
-const nPose = (b: number, hand: Vec | null, t: number): Pose => {
+export const nPose = (b: number, hand: Vec | null, t: number): Pose => {
   const sh = at(KNEE, b, 167);
   const h: Vec = hand ?? [sh[0] + 40, sh[1] + 30];
   return {
@@ -577,7 +577,7 @@ const nordic: ExerciseAnimDef = {
 };
 
 // ---------- Pont fessier : pieds à plat, le bassin monte, tient 2 s en haut
-const brPose = (up: number, t: number, single: boolean): Pose => ({
+export const brPose = (up: number, t: number, single: boolean): Pose => ({
   root: [220 + 5 * up, 312 - 48 * up],
   sp: [180 - 26 * up, 180 - 25 * up],
   head: 186 - 2 * up,
@@ -607,7 +607,7 @@ const pontUnilateral: ExerciseAnimDef = { ...pontElastique, front: undefined, fr
 
 // ---------- Copenhague (vu de face) : sur le côté, genou du dessus sur une chaise, le bassin monte et tient
 const CS: Vec = [124, 250];
-const cpPose = (th: number, t: number): Pose => {
+export const cpPose = (th: number, t: number): Pose => {
   const root = at(CS, th, -93);
   return {
     front: true,
@@ -644,7 +644,7 @@ const copenhague: ExerciseAnimDef = {
 };
 
 // ---------- Fentes arrière : la jambe arrière recule, le genou descend près du sol, buste droit
-const lgPose = (root: Vec, back: Vec, foot: number, t: number, hips: boolean): Pose => ({
+export const lgPose = (root: Vec, back: Vec, foot: number, t: number, hips: boolean): Pose => ({
   root,
   sp: [-87, -89],
   head: -86,
@@ -710,7 +710,7 @@ const equilibre: ExerciseAnimDef = {
 
 // ---------- Montées sur pointes sur une marche : le talon descend sous la marche, puis monte haut
 const TOE: Vec = [240, 289];
-const calfPose = (u: number): Pose => {
+export const calfPose = (u: number): Pose => {
   const k = ease(u < 0.35 ? u / 0.35 : u < 0.5 ? 1 : 1 - (u - 0.5) / 0.5);
   const fa = -25 + 75 * k;
   const ankle = at(TOE, fa, -24);
@@ -744,7 +744,7 @@ const mollets: ExerciseAnimDef = {
 };
 
 // ---------- Marche latérale (vu de face) : demi-squat, pas chassés vers la droite puis vers la gauche
-const mwPose = (x: number, r: Vec, l: Vec, t: number): Pose => ({
+export const mwPose = (x: number, r: Vec, l: Vec, t: number): Pose => ({
   front: true,
   root: [x, 212],
   sp: [-90, -90],
@@ -774,7 +774,7 @@ const walkFrames = loop(
   ],
   [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1],
 );
-const ankleBand = (sk: Skeleton) => {
+export const ankleBand = (sk: Skeleton) => {
   const a = sk.legs[0].end;
   const b = sk.legs[1].end;
   return <path d={`M${a[0] - 3} ${a[1] - 8} L${b[0] + 3} ${b[1] - 8}`} stroke={INK} strokeWidth={4} strokeLinecap="round" />;
@@ -790,7 +790,7 @@ const monsterWalk: ExerciseAnimDef = {
 const pasChasses: ExerciseAnimDef = { ...monsterWalk, front: undefined, period: 3 };
 
 // ---------- Gainage face : sur les avant-bras, corps aligné (ligne pointillée), on serre et on respire
-const plank = (t: number, belly: number): Pose => ({
+export const plank = (t: number, belly: number): Pose => ({
   root: [207.5, 288.2],
   sp: [-9.9, -9.9],
   head: 2,
@@ -854,7 +854,7 @@ const gainageLat: ExerciseAnimDef = {
 // ---------- Dead bug : sur le dos, un bras et la jambe opposée s'allongent, le bas du dos reste au sol
 const UP_ARM: [number, number] = [-88, -88];
 const UP_LEG: [number, number] = [-90, 0];
-const dbPose = (na: [number, number], fa: [number, number], nl: [number, number], fl: [number, number], t: number): Pose => ({
+export const dbPose = (na: [number, number], fa: [number, number], nl: [number, number], fl: [number, number], t: number): Pose => ({
   root: [214, 313],
   sp: [180, 180],
   head: 184,
@@ -882,7 +882,7 @@ const deadBug: ExerciseAnimDef = {
 };
 
 // ---------- Rowing haltère : une main sur la chaise, dos plat, le coude monte vers le plafond
-const rowPose = (hand: Vec, t: number): Pose => ({
+export const rowPose = (hand: Vec, t: number): Pose => ({
   root: [168, 192],
   sp: [-6, -8],
   head: 4,
@@ -940,9 +940,9 @@ const superman: ExerciseAnimDef = {
 };
 
 // ---------- Activation : montées de genoux, puis talons-fesses
-type ActLeg = 'down' | 'knee' | 'kick';
+export type ActLeg = 'down' | 'knee' | 'kick';
 const ACT_LEG: Record<ActLeg, [number, number]> = { down: [90, 90], knee: [-8, 82], kick: [100, -95] };
-const actPose = (near: ActLeg, far: ActLeg): Pose => {
+export const actPose = (near: ActLeg, far: ActLeg): Pose => {
   const moving = near !== 'down' ? 0 : far !== 'down' ? 1 : -1;
   const fwd: [number, number] = [55, -30];
   const bwd: [number, number] = [125, 40];
@@ -984,7 +984,7 @@ const activation: ExerciseAnimDef = {
 };
 
 // ---------- Squats dynamiques : descente contrôlée, remontée explosive jusque sur la pointe des pieds
-const sqPose = (root: Vec, sp: [number, number], arm: [number, number], ankle: Vec, foot: number, t: Record<string, number>): Pose => ({
+export const sqPose = (root: Vec, sp: [number, number], arm: [number, number], ankle: Vec, foot: number, t: Record<string, number>): Pose => ({
   root,
   sp,
   head: sp[1] + 6,

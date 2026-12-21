@@ -6,13 +6,13 @@ import { Icon, tagIcon, type IconName } from './ui';
 import { usePlayer } from './PlayerProvider';
 import {
   SESSIONS,
-  SESSIONS_PER_WEEK,
   buildSession,
   dayState,
   recoveryLevel,
   recoveryScore,
   sessionForDate,
   weekPlan,
+  sessionsPerWeek,
   type DayState,
   type SessionTemplate,
 } from '@/lib/program';
@@ -61,12 +61,12 @@ function useCountUp(target: number, ms = 700) {
 }
 
 /**
- * Anneau de récupération : 6 séances = anneau plein.
+ * Anneau de récupération : toutes les séances de la semaine (6, ou 7 avec le programme 45 min) = anneau plein.
  * Le chiffre au centre porte l'information (lisible sans la couleur) ; couleur + icône + libellé donnent le niveau.
  */
-function RecoveryRing({ score }: { score: number }) {
+function RecoveryRing({ score, total }: { score: number; total: number }) {
   const shown = useCountUp(score);
-  const { level, label } = recoveryLevel(score);
+  const { level, label } = recoveryLevel(score, total);
   const R = 64;
   const C = 2 * Math.PI * R;
   return (
@@ -75,17 +75,17 @@ function RecoveryRing({ score }: { score: number }) {
       role="meter"
       aria-label="Récupération de la semaine"
       aria-valuemin={0}
-      aria-valuemax={SESSIONS_PER_WEEK}
+      aria-valuemax={total}
       aria-valuenow={score}
-      aria-valuetext={`${score} sur ${SESSIONS_PER_WEEK}, ${label}`}
+      aria-valuetext={`${score} sur ${total}, ${label}`}
     >
       <svg viewBox="0 0 150 150" aria-hidden="true">
         <circle className="ring__track" cx="75" cy="75" r={R} />
-        <circle className="ring__value" cx="75" cy="75" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - score / SESSIONS_PER_WEEK)} />
+        <circle className="ring__value" cx="75" cy="75" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - score / total)} />
       </svg>
       <div className="ring__center" aria-hidden="true">
         <strong>{shown}</strong>
-        <span>sur {SESSIONS_PER_WEEK}</span>
+        <span>sur {total}</span>
         <small>
           <Icon name={LEVEL_ICON[level]} size={12} /> {label}
         </small>
@@ -211,7 +211,8 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
   const today = new Date();
   const todayIso = toISO(today);
   const { score, missed, done } = recoveryScore(data, today);
-  const { level } = recoveryLevel(score);
+  const perWeek = sessionsPerWeek(data);
+  const { level } = recoveryLevel(score, perWeek);
   const info = streakInfo(data, today);
   const streak = info.streak;
   const tpl = sessionForDate(data, today);
@@ -267,7 +268,7 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
             <b>{done}</b>
             <span>réalisées</span>
           </div>
-          <RecoveryRing score={score} />
+          <RecoveryRing score={score} total={perWeek} />
           <div className="summary__stat">
             <b>{missed}</b>
             <span>manquées</span>
@@ -306,7 +307,7 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
             {tpl ? tpl.name : 'Mobilité légère (optionnelle)'}
           </h3>
           <p className="entry__meta">
-            ~{built.minutes} min · {built.exercises.length} exercices · {gear.length ? gear.join(', ') : 'sans matériel'}
+            ~{built.minutes} min · {session.blocks ? `${session.blocks.length} étapes` : `${built.exercises.length} exercices · ${gear.length ? gear.join(', ') : 'sans matériel'}`}
             {variants > 0 && ` · ${variants} variante${variants > 1 ? 's' : ''}`}
           </p>
           {doneToday && (

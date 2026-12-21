@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Figure } from './anim/Figure';
-import { EXERCISE_ANIMS } from './anim/exercises';
+import { EXERCISE_ANIMS } from './anim/catalog';
 import { poseAt, skeleton, type Skeleton } from './anim/rig';
 import type { ExerciseAnimDef } from './anim/exercises';
 
@@ -75,8 +75,11 @@ export function ExerciseAnim({ id, label, still = false, className }: { id: stri
       <rect x={x} y={y} width={side} height={side} fill="#fbfbfc" />
       {def.ground && <ellipse cx={sk.hip[0] + 20} cy={332} rx={130} ry={7} fill="rgba(0,0,0,0.07)" />}
       {def.back?.(sk)}
-      <Figure sk={sk} targets={def.targets} />
-      {def.front?.(sk)}
+      {/* fade : l'athlète disparaît le temps de revenir au départ (sauts vers l'avant) */}
+      <g opacity={1 - (sk.pose.prop?.fade ?? 0)}>
+        <Figure sk={sk} targets={def.targets} />
+        {def.front?.(sk)}
+      </g>
     </svg>
   );
 }

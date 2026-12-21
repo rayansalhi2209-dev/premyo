@@ -5,14 +5,14 @@ import { Suspense, useCallback, useEffect } from 'react';
 import { Loading } from '@/components/AppShell';
 import { usePlayer } from '@/components/PlayerProvider';
 import { SessionPage } from '@/components/Session';
-import { SESSIONS } from '@/lib/program';
+import { sessionById } from '@/lib/program';
 import { isSetupComplete, toISO } from '@/lib/store';
 
 function Seance() {
   const { ready, data, update, href } = usePlayer();
   const router = useRouter();
   const params = useSearchParams();
-  const tpl = SESSIONS[params.get('s') ?? ''];
+  const tpl = ready ? sessionById(data, params.get('s') ?? '') : null;
 
   useEffect(() => {
     if (ready && (!tpl || !isSetupComplete(data))) router.replace(href('/'));
