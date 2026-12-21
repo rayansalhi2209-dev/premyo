@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource-variable/archivo/wdth-italic.css';
+import '@fontsource-variable/nunito';
 import './globals.css';
 import { PlayerProvider } from '@/components/PlayerProvider';
+import { Splash, SPLASH_BOOT_SCRIPT } from '@/components/Splash';
 import { THEME_BOOT_SCRIPT } from '@/lib/store';
 
 export const metadata: Metadata = {
   title: { default: 'PREMYO', template: '%s · PREMYO' },
   description: 'PREMYO — prévention, récupération et mobilité pour footballeurs.',
   applicationName: 'PREMYO',
-  appleWebApp: { capable: true, title: 'PREMYO', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'PREMYO', statusBarStyle: 'default' },
   formatDetection: { telephone: false },
 };
 
@@ -24,12 +24,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr" data-theme="dark" suppressHydrationWarning>
+    <html lang="fr" data-theme="light" suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#080c0a" />
+        <meta name="theme-color" content="#f6f2ec" />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_BOOT_SCRIPT }} />
       </head>
       <body>
+        <Splash />
         <PlayerProvider>{children}</PlayerProvider>
       </body>
     </html>

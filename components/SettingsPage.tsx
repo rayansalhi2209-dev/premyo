@@ -44,12 +44,13 @@ export function SettingsPage({
           <ChipGroup
             name="Thème"
             options={[
-              { id: 'dark', label: 'Sombre' },
+              { id: 'system', label: 'Automatique' },
               { id: 'light', label: 'Clair' },
+              { id: 'dark', label: 'Sombre' },
             ]}
             value={[s.theme]}
             onChange={(n) => setS({ ...s, theme: n[0] as Settings['theme'] })}
-            columns={2}
+            columns={3}
           />
         </Field>
       </section>

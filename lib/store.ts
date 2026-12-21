@@ -54,7 +54,8 @@ export interface Availability {
 }
 
 export interface Settings {
-  theme: 'dark' | 'light';
+  /** « system » suit le thème clair / sombre de l'appareil. */
+  theme: 'system' | 'dark' | 'light';
   restSeconds: number;
   sound: boolean;
   vibration: boolean;
@@ -74,7 +75,7 @@ export interface PlayerData {
   createdAt: string;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'dark', restSeconds: 15, sound: true, vibration: true };
+export const DEFAULT_SETTINGS: Settings = { theme: 'system', restSeconds: 15, sound: true, vibration: true };
 
 const KEY_PREFIX = 'premyo:player:';
 const LAST_ID_KEY = 'premyo:lastId';
@@ -202,7 +203,13 @@ export function addDays(d: Date, n: number): Date {
  * Posé dans <head> avant le rendu : applique le thème enregistré sans flash,
  * et la couleur de la barre d'état (#f2f1ea = --bg du thème clair dans globals.css).
  */
-export const THEME_BOOT_SCRIPT = `(function(){try{var u=new URL(location.href);var id=u.searchParams.get('j')||localStorage.getItem('${LAST_ID_KEY}');if(!id)return;var d=JSON.parse(localStorage.getItem('${KEY_PREFIX}'+id)||'null');if(d&&d.settings&&d.settings.theme){document.documentElement.dataset.theme=d.settings.theme;var m=document.querySelector('meta[name="theme-color"]');if(m&&d.settings.theme==='light')m.setAttribute('content','#f2f1ea');}}catch(e){}})();`;
+/** Thème réellement affiché : « system » est résolu selon la préférence de l'appareil. */
+export function resolveTheme(theme: Settings['theme']): 'dark' | 'light' {
+  if (theme !== 'system') return theme;
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+export const THEME_BOOT_SCRIPT = `(function(){try{var t='system';var u=new URL(location.href);var id=u.searchParams.get('j')||localStorage.getItem('${LAST_ID_KEY}');if(id){var d=JSON.parse(localStorage.getItem('${KEY_PREFIX}'+id)||'null');if(d&&d.settings&&d.settings.theme)t=d.settings.theme;}if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#f6f2ec':'#12100e');}catch(e){}})();`;
 
 export function formatLongDate(d: Date): string {
   return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });

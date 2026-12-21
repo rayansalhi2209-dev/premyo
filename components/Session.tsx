@@ -2,8 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, tagIcon } from './ui';
-import { buildSession, currentStreak, type SessionTemplate } from '@/lib/program';
-import { EQUIPMENT, type PlayerData } from '@/lib/store';
+import { ExerciseAnim, animKey } from './ExerciseAnim';
+import { buildSession, currentStreak, dayState, type SessionTemplate } from '@/lib/program';
+import { bestStreak, celebration } from '@/lib/motivation';
+import { EQUIPMENT, addDays, startOfWeek, toISO, type PlayerData } from '@/lib/store';
+
+const WEEK_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 type Phase = 'overview' | 'ready' | 'work' | 'rest' | 'done';
 
@@ -90,6 +94,13 @@ export function SessionPage({
   const [paused, setPaused] = useState(false);
   const [openEx, setOpenEx] = useState<number | null>(null);
   const [feeling, setFeeling] = useState<number | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const [restTotal, setRestTotal] = useState(0);
+  // Record avant cette séance, pour savoir si on vient de le battre.
+  const [prevBest] = useState(() => bestStreak(data));
+  const streakNow = currentStreak(data);
+  // La série « monte » d'un cran sous les yeux du joueur à l'écran de fin.
+  const [streakShown, setStreakShown] = useState(0);
   const { sound, vibration, restSeconds } = data.settings;
   const completedRef = useRef(false);
   const startedAt = useRef(0);
@@ -121,6 +132,7 @@ export function SessionPage({
     if (restSeconds > 0) {
       setPhase('rest');
       setLeft(restSeconds);
+      setRestTotal(restSeconds);
     } else {
       goWork(idx + 1);
     }
@@ -133,6 +145,13 @@ export function SessionPage({
     setLeft(3);
     setPaused(false);
   };
+
+  // Durée écoulée depuis le démarrage (comme un chrono de séance, elle continue pendant la pause)
+  useEffect(() => {
+    if (!live) return;
+    const t = setInterval(() => setElapsed(Math.floor((Date.now() - startedAt.current) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, [live]);
 
   // Minuteur
   useEffect(() => {
@@ -161,6 +180,13 @@ export function SessionPage({
   }, [phase, left, paused]);
 
   useEffect(() => {
+    if (phase !== 'done') return;
+    setStreakShown(Math.max(0, streakNow - 1));
+    const t = setTimeout(() => setStreakShown(streakNow), 650);
+    return () => clearTimeout(t);
+  }, [phase, streakNow]);
+
+  useEffect(() => {
     if (phase === 'done' && !completedRef.current) {
       completedRef.current = true;
       onComplete();
@@ -184,72 +210,97 @@ export function SessionPage({
     return () => window.removeEventListener('keydown', onKey);
   }, [phase, idx, goWork, next]);
 
-  // ---------------- Aperçu ----------------
+  // ---------------- Aperçu (façon « routine ») ----------------
   if (phase === 'overview') {
     return (
-      <div className="session">
-        <header className="session__head">
-          <span className="pill pill--tag">
-            <Icon name={tagIcon(tpl.tag)} size={15} /> {tpl.tag}
-          </span>
-          <h1 className="page-title">{tpl.name}</h1>
-          <p className="muted">{tpl.goal}</p>
-          <dl className="facts">
-            <div>
-              <dt>Durée</dt>
-              <dd>~{minutes} min</dd>
-            </div>
-            <div>
-              <dt>Format</dt>
-              <dd>
-                {exercises.length} exos × {rounds}
-              </dd>
-            </div>
-            <div>
-              <dt>Repos</dt>
-              <dd>{restSeconds} s</dd>
-            </div>
-          </dl>
-          <p className="equip">
-            <Icon name="bag" size={16} /> {needed.length ? `Prépare : ${needed.join(', ')}` : 'Aucun matériel nécessaire'}
-          </p>
+      <div className="session wk">
+        <header className="wk-top">
+          <button type="button" className="icon-btn icon-btn--sm" aria-label="Retour à l'accueil" onClick={onExit}>
+            <Icon name="chevL" size={20} />
+          </button>
+          <span className="wk-top__title">Séance</span>
+          <span className="wk-top__spacer" />
         </header>
 
-        <ol className="exlist">
+        <div className="wk-intro">
+          <span className={`wk-tag wk-tag--${tagKey(tpl.tag)}`}>
+            <Icon name={tagIcon(tpl.tag)} size={14} /> {tpl.tag}
+          </span>
+          <h1 className="wk-title">{tpl.name}</h1>
+          <p className="wk-goal">{tpl.goal}</p>
+        </div>
+
+        <button type="button" className="btn btn--primary btn--block btn--lg" onClick={start}>
+          <Icon name="play" /> Démarrer la séance
+        </button>
+
+        <dl className="wk-stats">
+          <div>
+            <dt>Durée</dt>
+            <dd>~{minutes} min</dd>
+          </div>
+          <div>
+            <dt>Exercices</dt>
+            <dd>{exercises.length}</dd>
+          </div>
+          <div>
+            <dt>Tours</dt>
+            <dd>{rounds}</dd>
+          </div>
+          <div>
+            <dt>Repos</dt>
+            <dd>{restSeconds} s</dd>
+          </div>
+        </dl>
+        <p className="wk-gear">
+          <Icon name="bag" size={16} /> {needed.length ? `Matériel : ${needed.join(', ')}` : 'Aucun matériel nécessaire'}
+        </p>
+
+        <ol className="wk-list">
           {exercises.map((e, i) => {
             const isOpen = openEx === i;
+            const anim = animKey(e.id, e.isVariant);
             return (
-              <li key={e.id + i} className={isOpen ? 'excard excard--open' : 'excard'}>
-                <button type="button" className="excard__head" aria-expanded={isOpen} aria-controls={`ex-${i}`} onClick={() => setOpenEx(isOpen ? null : i)}>
-                  <span className="excard__num">{i + 1}</span>
-                  <span className="excard__title">
-                    <strong>{e.name}</strong>
-                    <small>
-                      {e.reps ?? fmt(e.seconds)}
-                      {e.isVariant && <span className="badge">Variante</span>}
-                    </small>
+              <li key={e.id + i} className="wk-ex">
+                <button type="button" className="wk-ex__head" aria-expanded={isOpen} aria-controls={`ex-${i}`} onClick={() => setOpenEx(isOpen ? null : i)}>
+                  <span className={anim ? 'wk-ex__thumb wk-ex__thumb--anim' : 'wk-ex__thumb'} aria-hidden="true">
+                    {anim ? <ExerciseAnim id={anim} label={e.name} still className="wk-ex__thumbsvg" /> : i + 1}
                   </span>
-                  <span className="excard__chev" aria-hidden="true">
+                  <span className="wk-ex__name">
+                    {e.name}
+                    {e.isVariant && <span className="wk-variant">Variante</span>}
+                  </span>
+                  <span className={isOpen ? 'wk-ex__chev wk-ex__chev--open' : 'wk-ex__chev'} aria-hidden="true">
                     <Icon name="chevD" size={18} />
                   </span>
                 </button>
-                <div className="excard__body" id={`ex-${i}`} hidden={!isOpen}>
+                <div className="wk-ex__how" id={`ex-${i}`} hidden={!isOpen}>
+                  {isOpen && anim && <ExerciseAnim id={anim} label={e.name} className="exanim" />}
                   <p>{e.how}</p>
-                  {e.isVariant && <p className="excard__variant">Remplace « {e.originalName} » : tu n'as pas le matériel.</p>}
+                  {e.isVariant && <p className="wk-ex__variant">Remplace « {e.originalName} » : tu n'as pas le matériel.</p>}
                 </div>
+                <table className="wk-sets">
+                  <thead>
+                    <tr>
+                      <th scope="col">Tour</th>
+                      <th scope="col">{e.reps ? 'Consigne' : 'Durée'}</th>
+                      <th scope="col">Repos</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Array.from({ length: rounds }, (_, r) => (
+                      <tr key={r}>
+                        <td>{r + 1}</td>
+                        <td>{e.reps ?? fmt(e.seconds)}</td>
+                        <td>{restSeconds ? `${restSeconds} s` : '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </li>
             );
           })}
         </ol>
-
-        <div className="sticky-actions">
-          <button type="button" className="btn btn--primary btn--block btn--lg" onClick={start}>
-            <Icon name="play" /> Lancer la séance
-          </button>
-          <button type="button" className="btn btn--quiet btn--block" onClick={onExit}>
-            Retour à l'accueil
-          </button>
-        </div>
       </div>
     );
   }
@@ -257,7 +308,10 @@ export function SessionPage({
   // ---------------- Fin ----------------
   if (phase === 'done') {
     const realMin = Math.max(1, Math.round((Date.now() - startedAt.current) / 60000));
-    const streak = currentStreak(data);
+    const best = bestStreak(data);
+    const msg = celebration(streakNow, best, prevBest);
+    const today = new Date();
+    const monday = startOfWeek(today);
     return (
       <div className="session session--done">
         <div className="confetti" aria-hidden="true">
@@ -265,12 +319,38 @@ export function SessionPage({
             <i key={i} style={{ ['--i' as string]: i }} />
           ))}
         </div>
-        <div className="done__badge" aria-hidden="true">
-          <Icon name="check" size={52} />
+        <div className="win">
+          <div className="win__flame" aria-hidden="true">
+            <Icon name="flame" size={96} filled />
+          </div>
+          <p className="win__count" aria-hidden="true">
+            <b key={streakShown}>{streakShown}</b>
+          </p>
+          <p className="win__unit">{streakNow > 1 ? 'séances de suite' : 'séance de suite'}</p>
+          <span className="sr-only">
+            Série : {streakNow} séance{streakNow > 1 ? 's' : ''} de suite.
+          </span>
+          {msg.record && msg.milestone && <span className="win__badge">Nouveau record</span>}
+          <h1 className="win__title">{msg.title}</h1>
+          <p className="win__text">{msg.text}</p>
         </div>
-        <h1 className="page-title">Séance validée !</h1>
-        <p className="muted">Un point vert de plus sur ton calendrier.</p>
-        <dl className="facts facts--center">
+
+        <ol className="win__week" aria-label="Ta semaine">
+          {WEEK_LETTERS.map((l, i) => {
+            const d = addDays(monday, i);
+            const st = dayState(data, d, today);
+            const ok = st === 'done' || st === 'rest-done';
+            const isToday = toISO(d) === toISO(today);
+            return (
+              <li key={i} className={['win__day', ok && 'win__day--ok', isToday && 'win__day--today'].filter(Boolean).join(' ')}>
+                <span aria-hidden="true">{l}</span>
+                <i aria-hidden="true">{ok && <Icon name="check" size={14} />}</i>
+              </li>
+            );
+          })}
+        </ol>
+
+        <dl className="wk-stats wk-stats--3">
           <div>
             <dt>Durée</dt>
             <dd>{realMin} min</dd>
@@ -280,9 +360,9 @@ export function SessionPage({
             <dd>{steps.length}</dd>
           </div>
           <div>
-            <dt>Série</dt>
+            <dt>Record</dt>
             <dd>
-              {streak} <Icon name="flame" size={16} />
+              {best} <Icon name="flame" size={16} filled />
             </dd>
           </div>
         </dl>
@@ -314,7 +394,7 @@ export function SessionPage({
         </fieldset>
 
         <button type="button" className="btn btn--primary btn--block btn--lg" onClick={onExit}>
-          Retour à l'accueil
+          Continuer
         </button>
       </div>
     );
@@ -336,62 +416,146 @@ export function SessionPage({
     );
   }
 
-  // ---------------- En cours ----------------
-  const total = phase === 'rest' ? restSeconds : current.seconds;
+  // ---------------- En cours (façon carnet d'entraînement) ----------------
+  const total = phase === 'rest' ? restTotal : current.seconds;
   const pct = total ? ((total - left) / total) * 100 : 0;
   const upcoming = steps[idx + 1];
+  const doneCount = idx + (phase === 'rest' ? 1 : 0);
+  const roundStart = (current.round - 1) * exercises.length;
 
   return (
-    <div className={`session session--live${phase === 'rest' ? ' session--rest' : ''}`}>
-      <div className="live__progress" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={idx + (phase === 'rest' ? 1 : 0)} aria-label="Progression de la séance">
-        {steps.map((_, i) => (
-          <span key={i} className={i < idx || (i === idx && phase === 'rest') ? 'on' : i === idx ? 'cur' : ''} />
-        ))}
-      </div>
-      <p className="live__count">
-        Exercice {Math.min(idx + 1, steps.length)}/{steps.length}
-        {rounds > 1 && ` · Tour ${current.round}/${rounds}`}
-      </p>
+    <div className={`session wk wk--live${phase === 'rest' ? ' wk--rest' : ''}`}>
+      <header className="wk-bar">
+        <div className="wk-bar__row">
+          <button type="button" className="icon-btn icon-btn--sm" aria-label="Quitter la séance" onClick={onExit}>
+            <Icon name="close" size={18} />
+          </button>
+          <span className="wk-top__title">{tpl.name}</span>
+          <button type="button" className="btn btn--primary btn--sm" onClick={() => (phase === 'rest' ? goWork(idx + 1) : next())}>
+            {idx + 1 >= steps.length && phase === 'work' ? 'Terminer' : 'Suivant'}
+          </button>
+        </div>
+        <dl className="wk-bar__stats">
+          <div>
+            <dt>Durée</dt>
+            <dd className="wk-accent">{fmt(elapsed)}</dd>
+          </div>
+          <div>
+            <dt>Exercices</dt>
+            <dd>
+              {doneCount}/{steps.length}
+            </dd>
+          </div>
+          <div>
+            <dt>Tour</dt>
+            <dd>
+              {current.round}/{rounds}
+            </dd>
+          </div>
+        </dl>
+        <div className="wk-bar__progress" role="progressbar" aria-label="Progression de la séance" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={doneCount}>
+          <i style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+        </div>
+      </header>
 
-      {phase === 'rest' ? (
-        <>
-          <p className="live__phase">Récupère</p>
-          <h1 className="live__name">Respire</h1>
-          <p className="live__how">
-            À suivre : <strong>{upcoming?.name}</strong>
-          </p>
-        </>
-      ) : (
-        <>
-          <p className="live__phase">{current.isVariant ? 'Variante' : 'En cours'}</p>
-          <h1 className="live__name">{current.name}</h1>
-          <p className="live__how">{current.how}</p>
-          {current.reps && <p className="live__reps">{current.reps}</p>}
-        </>
+      {phase === 'work' && (
+        <section className="wk-now" aria-live="polite">
+          {animKey(current.id, current.isVariant) && <ExerciseAnim key={idx} id={animKey(current.id, current.isVariant)!} label={current.name} className="exanim exanim--now" />}
+          <p className="wk-now__eyebrow">{current.isVariant ? 'Variante' : 'En cours'}</p>
+          <h1 className="wk-now__name">{current.name}</h1>
+          <p className="wk-now__how">{current.how}</p>
+          <div className="wk-now__timer">
+            <div className={paused ? 'timer timer--paused' : 'timer'} role="timer" aria-live="off" aria-label={`Temps restant ${fmt(Math.max(0, left))}`}>
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" className="timer__track" />
+                <circle cx="60" cy="60" r="52" className="timer__value" strokeLinecap={pct > 0 ? 'round' : 'butt'} strokeDasharray={`${(pct / 100) * 326.7} 326.7`} />
+              </svg>
+              <span>{fmt(Math.max(0, left))}</span>
+              {paused && <em>En pause</em>}
+            </div>
+            {current.reps && <p className="wk-now__reps">{current.reps}</p>}
+          </div>
+          <button type="button" className="btn btn--ghost btn--block" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
+            <Icon name={paused ? 'play' : 'pause'} size={18} /> {paused ? 'Reprendre' : 'Pause'}
+          </button>
+        </section>
       )}
 
-      <div className={paused ? 'timer timer--paused' : 'timer'} role="timer" aria-live="off" aria-label={`Temps restant ${fmt(Math.max(0, left))}`}>
-        <svg viewBox="0 0 120 120" aria-hidden="true">
-          <circle cx="60" cy="60" r="52" className="timer__track" />
-          <circle cx="60" cy="60" r="52" className="timer__value" strokeLinecap={pct > 0 ? 'round' : 'butt'} strokeDasharray={`${(pct / 100) * 326.7} 326.7`} />
-        </svg>
-        <span>{fmt(Math.max(0, left))}</span>
-        {paused && <em>En pause</em>}
-      </div>
+      <section className="wk-ex wk-ex--round" aria-label={`Tour ${current.round} sur ${rounds}`}>
+        <p className="wk-ex__roundtitle">
+          Tour {current.round} <span>sur {rounds}</span>
+        </p>
+        <table className="wk-sets wk-sets--live">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Exercice</th>
+              <th scope="col">Temps</th>
+              <th scope="col">
+                <span className="sr-only">Fait</span>
+                <Icon name="check" size={14} />
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {exercises.map((e, i) => {
+              const s = roundStart + i;
+              const done = s < idx || (s === idx && phase === 'rest');
+              const cur = s === idx && phase === 'work';
+              return (
+                <tr key={e.id + i} className={done ? 'is-done' : cur ? 'is-current' : undefined} aria-current={cur ? 'step' : undefined}>
+                  <td>{i + 1}</td>
+                  <td className="wk-sets__name">{e.name}</td>
+                  <td>{e.reps ?? fmt(e.seconds)}</td>
+                  <td>
+                    <span className="wk-check" aria-label={done ? 'fait' : cur ? 'en cours' : 'à faire'}>
+                      <Icon name="check" size={14} />
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </section>
 
       {phase === 'work' && upcoming && <p className="live__next">Ensuite : {upcoming.name}</p>}
 
-      <div className="live__actions">
-        <button type="button" className="btn btn--ghost" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
-          <Icon name={paused ? 'play' : 'pause'} size={18} /> {paused ? 'Reprendre' : 'Pause'}
-        </button>
-        <button type="button" className="btn btn--primary" onClick={() => (phase === 'rest' ? goWork(idx + 1) : next())}>
-          {phase === 'rest' ? 'Passer le repos' : idx + 1 >= steps.length ? 'Terminer' : 'Suivant'} <Icon name="skip" size={18} />
-        </button>
-      </div>
-      <button type="button" className="link-btn live__quit" onClick={onExit}>
-        Quitter la séance
-      </button>
+      {phase === 'rest' && (
+        <div className="wk-rest" role="timer" aria-live="polite" aria-label={`Repos, ${fmt(Math.max(0, left))} restantes`}>
+          <div className="wk-rest__bar" aria-hidden="true">
+            <i style={{ width: `${100 - pct}%` }} />
+          </div>
+          <p className="wk-rest__label">
+            Repos <span>· à suivre : {upcoming?.name}</span>
+          </p>
+          <p className="wk-rest__time">{fmt(Math.max(0, left))}</p>
+          <div className="wk-rest__actions">
+            <button type="button" className="btn btn--ghost" onClick={() => setLeft((l) => Math.max(1, l - 15))}>
+              −15 s
+            </button>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={() => {
+                setLeft((l) => l + 15);
+                setRestTotal((t) => t + 15);
+              }}
+            >
+              +15 s
+            </button>
+            <button type="button" className="btn btn--primary" onClick={() => goWork(idx + 1)}>
+              Passer
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
+}
+
+function tagKey(tag: string) {
+  if (tag === 'Récupération') return 'recup';
+  if (tag === 'Mobilité') return 'mob';
+  return 'prev';
 }

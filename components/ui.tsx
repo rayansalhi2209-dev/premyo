@@ -8,13 +8,13 @@ export function LogoMark({ size = 40, className }: { size?: number; className?: 
     <svg className={className} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <defs>
         <linearGradient id="lm-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#e6ff8a" />
-          <stop offset="1" stopColor="#c2ef2a" />
+          <stop offset="0" stopColor="#2fd08a" />
+          <stop offset="1" stopColor="#0fa15d" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="16" fill="url(#lm-g)" />
-      <path d="M22 48V16h12a10 10 0 0 1 0 20h-8" fill="none" stroke="#0a0f0c" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="44" cy="45" r="4.5" fill="#0a0f0c" />
+      <path d="M22 48V16h12a10 10 0 0 1 0 20h-8" fill="none" stroke="#ffffff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="44" cy="45" r="4.5" fill="#ffffff" />
     </svg>
   );
 }
@@ -148,9 +148,10 @@ export function StepIndicator({ step, total }: { step: number; total: number }) 
 export type IconName =
   | 'menu' | 'close' | 'home' | 'user' | 'calendar' | 'bag' | 'gear' | 'chevL' | 'chevR' | 'chevD'
   | 'play' | 'pause' | 'clock' | 'link' | 'check' | 'alert' | 'flame' | 'ball' | 'shield' | 'wave'
-  | 'stretch' | 'moon' | 'skip' | 'bolt' | 'target';
+  | 'stretch' | 'moon' | 'skip' | 'bolt' | 'target' | 'playSquare';
 
-export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
+/** `filled` : version pleine pour home, calendar, bag (onglet actif) et flame (série). */
+export function Icon({ name, size = 22, filled = false }: { name: IconName; size?: number; filled?: boolean }) {
   const p = {
     width: size,
     height: size,
@@ -168,12 +169,15 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
     case 'close':
       return <svg {...p}><path d="M6 6l12 12M18 6L6 18" /></svg>;
     case 'home':
+      if (filled) return <svg {...p}><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" fill="currentColor" /></svg>;
       return <svg {...p}><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" /></svg>;
     case 'user':
       return <svg {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>;
     case 'calendar':
+      if (filled) return <svg {...p}><rect x="3.5" y="5" width="17" height="15" rx="2" fill="currentColor" /><path d="M8 3v4M16 3v4" /><path d="M3.5 10h17" stroke="var(--surface)" /></svg>;
       return <svg {...p}><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>;
     case 'bag':
+      if (filled) return <svg {...p}><path d="M5 8h14l-1 12H6z" fill="currentColor" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>;
       return <svg {...p}><path d="M5 8h14l-1 12H6z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>;
     case 'gear':
       return <svg {...p}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>;
@@ -184,9 +188,11 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
     case 'chevD':
       return <svg {...p}><path d="M6 9l6 6 6-6" /></svg>;
     case 'play':
-      return <svg {...p} fill="currentColor" stroke="none"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z" /></svg>;
+      return <svg {...p} fill="currentColor" stroke="none"><path d="M7 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L8.5 4.6A1 1 0 0 0 7 5.5z" /></svg>;
     case 'pause':
       return <svg {...p} fill="currentColor" stroke="none"><rect x="6" y="5" width="4.5" height="14" rx="1.2" /><rect x="13.5" y="5" width="4.5" height="14" rx="1.2" /></svg>;
+    case 'playSquare':
+      return <svg {...p}><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><path d="M10 8.6v6.8a.6.6 0 0 0 .9.5l5.4-3.4a.6.6 0 0 0 0-1l-5.4-3.4a.6.6 0 0 0-.9.5z" fill="currentColor" strokeWidth={1.4} /></svg>;
     case 'skip':
       return <svg {...p}><path d="M6 5l9 7-9 7z" fill="currentColor" stroke="none" /><path d="M18 5v14" /></svg>;
     case 'clock':
@@ -198,6 +204,7 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
     case 'alert':
       return <svg {...p}><path d="M12 8v5M12 16.5v.01" /><path d="M10.3 3.9L2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></svg>;
     case 'flame':
+      if (filled) return <svg {...p}><path d="M12 21c4 0 7-2.7 7-6.6 0-3.2-2-5.6-3.6-7.3-.4 1.8-1.4 3-2.7 3.4C13 7 11.6 4.6 9.5 3c.3 2.7-1.2 4.6-2.7 6.3C5.6 10.7 5 12.3 5 14.4 5 18.3 8 21 12 21z" fill="currentColor" /></svg>;
       return <svg {...p}><path d="M12 21c4 0 7-2.7 7-6.6 0-3.2-2-5.6-3.6-7.3-.4 1.8-1.4 3-2.7 3.4C13 7 11.6 4.6 9.5 3c.3 2.7-1.2 4.6-2.7 6.3C5.6 10.7 5 12.3 5 14.4 5 18.3 8 21 12 21z" /></svg>;
     case 'ball':
       return <svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7.5l3.6 2.6-1.4 4.2H9.8l-1.4-4.2z" /><path d="M12 3v4.5M15.6 10.1l4.6-1.4M14.2 14.3l2.8 3.9M9.8 14.3L7 18.2M8.4 10.1L3.8 8.7" /></svg>;

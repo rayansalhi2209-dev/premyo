@@ -9,7 +9,7 @@
 3. **Mes disponibilités et mon matériel** : 15 / 30 / 45 min et plus, matériel (élastique, rouleau, haltères, vélo d'appartement, aucun).
 4. **Accueil** : « Bonjour …, aujourd'hui ta récupération est de X/6 » (score à 6 segments, niveau en couleur + icône + libellé), frise de la semaine avec la séance du jour dépliée et son bouton *Commencer*, bloc « Ma semaine » avec l'historique du mois, totaux.
 
-Menu (en haut à gauche) : Accueil, Mon profil, Mes entraînements et mes matchs, Mes disponibilités et mon matériel, Réglages — chaque écran a un bouton **Enregistrer**.
+Barre d’onglets en bas : Journal, Planning (entraînements et matchs), bouton central pour lancer la séance du jour, Matériel (disponibilités), Profil ; Réglages via l’engrenage — chaque écran a un bouton **Enregistrer**.
 
 ## Règles métier
 
@@ -30,14 +30,19 @@ Chaque joueur reçoit un lien du type `https://…/?j=abcd1234` (copiable dans *
 
 Voir [`docs/ETUDE-PROJET.md`](docs/ETUDE-PROJET.md) : audit, compétences mobilisées, ce qui a été fait, limites et prochaines étapes.
 
-## Identité visuelle « Terrain de nuit »
+## Identité visuelle « Journal »
 
 Tokens dans `app/globals.css` (aucune couleur en dur dans les composants) :
 
-- **Couleurs** : fond noir-vert de pelouse (`--bg`), texte blanc craie, action jaune fluo chasuble (`--action`, texte noir dessus). Thème clair : papier craie, boutons encre à texte fluo.
-- **Typo** : Archivo variable (`@fontsource-variable/archivo`), titres en largeur étendue (`--display-width`).
-- **Codes du foot** : carton jaune = variante d'exercice, carton rouge = séance manquée, numéros d'exercice en contour (flocage), rond central à la craie sur la séance du jour.
-- Icônes de l'app (`app/icon.svg`, `app/apple-icon.png`, `public/icons/`) : P noir sur carré fluo.
+- **Style** : interface claire façon journal de suivi — fonds chauds (blanc cassé, crème), cartes très arrondies, ombres diffuses. Le thème suit par défaut le réglage clair / sombre de l’appareil (*Réglages* → Thème : Automatique, Clair ou Sombre).
+- **Couleurs** : action vert frais (`--action`), une couleur par type de séance (`--prev` bleu, `--mob` orange, `--recup` violet) pour les pastilles d’icônes et les barres de progression.
+- **Typo** : SF Pro Rounded sur iPhone / Mac (`ui-rounded`), Nunito variable ailleurs. Esprit Apple : couleurs système iOS, liste groupée, barres translucides (flou), retour immédiat à l’appui, réglages d’accessibilité (mouvement, transparence, contraste) respectés.
+- **Accueil** : frise horizontale des jours, carte résumé avec anneau de récupération (X/6), réalisées / manquées et barres par type, carte « Aujourd’hui » avec bouton rond, liste de la semaine, calendrier du mois.
+- **Séance (façon carnet d’entraînement)** : aperçu avec bouton Démarrer en haut et une carte par exercice (tableau des tours) ; en cours, barre de stats (durée écoulée, exercices, tour), liste du tour avec coches vertes, panneau de repos en bas (−15 s, +15 s, Passer).
+- **Motivation (inspirée de Duolingo, `lib/motivation.ts`)** : compteur de série en haut de l’accueil (flamme grise tant que la séance du jour n’est pas faite), phrase d’encouragement au-dessus de la séance du jour, record de série, paliers fêtés (3, 7, 14, 30, 50, 100, 200, 365), écran de fin avec la série qui monte d’un cran et les coches de la semaine.
+- **Démonstrations animées** (`components/anim/`, `ExerciseAnim`) : athlète anatomique gris, muscles ciblés en rouge (plus vif pendant l’effort), squelette articulé avec cinématique inverse, boucle en pause hors écran, figée si l’appareil réduit les animations. Pilote : les 8 exercices de « Mobilité — Hanches & dos » (+ variante ischios sans élastique) ; ajouter un exercice = ajouter ses positions clés dans `components/anim/exercises.tsx`.
+- **Note de récupération en feu tricolore** : la carte prend la teinte du niveau, avec une phrase d’action.
+- **Navigation** : barre d’onglets en bas (Journal, Planning, bouton central « Commencer », Matériel, Profil) ; Réglages via l’icône engrenage.
 
 ## Structure (Next.js App Router)
 
@@ -51,7 +56,7 @@ Tokens dans `app/globals.css` (aucune couleur en dur dans les composants) :
 | `/seance?s=<id>` | Séance guidée |
 
 - `app/` : routes, `layout.tsx` (polices, métadonnées, fournisseur de données) et `globals.css`
-- `components/` : `PlayerProvider` (données du joueur + lien `?j=`), `AppShell` (barre du haut + menu), formulaires, accueil, séance, réglages
+- `components/` : `PlayerProvider` (données du joueur + lien `?j=`), `AppShell` (en-tête + barre d’onglets), formulaires, accueil, séance, réglages
 - `lib/` : `store.ts` (modèle de données, stockage), `program.ts` (séances, exercices, variantes, note de récupération)
 
 ## Développement

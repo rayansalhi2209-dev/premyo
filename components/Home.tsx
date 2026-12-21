@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
 import { Icon, tagIcon, type IconName } from './ui';
+import { usePlayer } from './PlayerProvider';
 import {
   SESSIONS,
   SESSIONS_PER_WEEK,
   buildSession,
-  currentStreak,
   dayState,
   recoveryLevel,
   recoveryScore,
@@ -15,16 +16,26 @@ import {
   type DayState,
   type SessionTemplate,
 } from '@/lib/program';
+import { recoveryAdvice, streakInfo, todayNudge } from '@/lib/motivation';
 import { EQUIPMENT, addDays, dayIndex, formatLongDate, startOfWeek, toISO, type PlayerData } from '@/lib/store';
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const SHORT = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const DAY_NAMES = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+const TAGS: SessionTemplate['tag'][] = ['Prévention', 'Mobilité', 'Récupération'];
 const STATE_LABEL: Record<DayState, string> = {
   done: 'séance réalisée',
   'rest-done': 'séance bonus réalisée',
   missed: 'séance manquée',
   planned: 'séance prévue',
   rest: 'repos',
+};
+const ROW_STATE: Record<DayState, string> = {
+  done: 'Réalisée',
+  'rest-done': 'Bonus réalisée',
+  missed: 'Manquée',
+  planned: 'Prévue',
+  rest: 'Repos',
 };
 const LEVEL_ICON: Record<string, IconName> = { good: 'check', warn: 'alert', bad: 'alert' };
 
@@ -50,49 +61,79 @@ function useCountUp(target: number, ms = 700) {
 }
 
 /**
- * Score de récupération : 6 segments = 6 séances de la semaine.
- * Le chiffre et le nombre de segments remplis portent l'information (lisible sans la couleur) ;
- * la couleur et l'icône donnent le niveau (bon / correct / à relancer).
+ * Anneau de récupération : 6 séances = anneau plein.
+ * Le chiffre au centre porte l'information (lisible sans la couleur) ; couleur + icône + libellé donnent le niveau.
  */
-function RecoveryScore({ score }: { score: number }) {
+function RecoveryRing({ score }: { score: number }) {
   const shown = useCountUp(score);
   const { level, label } = recoveryLevel(score);
+  const R = 64;
+  const C = 2 * Math.PI * R;
   return (
-    <div className={`score score--${level}`} role="meter" aria-label="Récupération de la semaine" aria-valuemin={0} aria-valuemax={SESSIONS_PER_WEEK} aria-valuenow={score} aria-valuetext={`${score} sur ${SESSIONS_PER_WEEK}, ${label}`}>
-      <strong className="score__num" aria-hidden="true">
-        {shown}
-        <small>/{SESSIONS_PER_WEEK}</small>
-      </strong>
-      <div className="score__side" aria-hidden="true">
-        <span className="score__label">
-          <Icon name={LEVEL_ICON[level]} size={14} /> {label}
-        </span>
-        <div className="score__bars">
-          {Array.from({ length: SESSIONS_PER_WEEK }, (_, i) => (
-            <i key={i} className={i < shown ? 'on' : undefined} style={{ transitionDelay: `${i * 60}ms` }} />
-          ))}
-        </div>
+    <div
+      className={`ring ring--${level}`}
+      role="meter"
+      aria-label="Récupération de la semaine"
+      aria-valuemin={0}
+      aria-valuemax={SESSIONS_PER_WEEK}
+      aria-valuenow={score}
+      aria-valuetext={`${score} sur ${SESSIONS_PER_WEEK}, ${label}`}
+    >
+      <svg viewBox="0 0 150 150" aria-hidden="true">
+        <circle className="ring__track" cx="75" cy="75" r={R} />
+        <circle className="ring__value" cx="75" cy="75" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - score / SESSIONS_PER_WEEK)} />
+      </svg>
+      <div className="ring__center" aria-hidden="true">
+        <strong>{shown}</strong>
+        <span>sur {SESSIONS_PER_WEEK}</span>
+        <small>
+          <Icon name={LEVEL_ICON[level]} size={12} /> {label}
+        </small>
       </div>
     </div>
   );
 }
 
+/** Frise horizontale des 7 jours, en haut du journal. */
+function WeekStrip({ data, today }: { data: PlayerData; today: Date }) {
+  const start = startOfWeek(today);
+  const todayIso = toISO(today);
+  return (
+    <ol className="strip" aria-label="Ta semaine">
+      {SHORT.map((letter, i) => {
+        const d = addDays(start, i);
+        const iso = toISO(d);
+        const st = dayState(data, d, today);
+        const isToday = iso === todayIso;
+        const cls = ['strip__day', `strip__day--${st}`, isToday && 'strip__day--today', iso > todayIso && 'strip__day--future'].filter(Boolean).join(' ');
+        return (
+          <li key={iso} className={cls} aria-current={isToday ? 'date' : undefined}>
+            <span className="strip__letter" aria-hidden="true">
+              {letter}
+            </span>
+            <span className="strip__num" aria-hidden="true">
+              {st === 'done' || st === 'rest-done' ? <Icon name="check" size={14} /> : d.getDate()}
+            </span>
+            <span className="sr-only">
+              {formatLongDate(d)} : {STATE_LABEL[st]}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 function Calendar({ data }: { data: PlayerData }) {
   const today = useMemo(() => new Date(), []);
-  const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [selected, setSelected] = useState(() => toISO(today));
   const todayIso = toISO(today);
 
-  const weekStart = startOfWeek(today);
   const days: { d: Date; inMonth: boolean }[] = [];
-  if (open) {
-    const first = startOfWeek(cursor);
-    const last = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0);
-    for (let d = first; d <= last || dayIndex(d) !== 0; d = addDays(d, 1)) days.push({ d, inMonth: d.getMonth() === cursor.getMonth() });
-  } else {
-    for (let i = 0; i < 7; i++) days.push({ d: addDays(weekStart, i), inMonth: true });
-  }
+  const first = startOfWeek(cursor);
+  const last = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0);
+  for (let d = first; d <= last || dayIndex(d) !== 0; d = addDays(d, 1)) days.push({ d, inMonth: d.getMonth() === cursor.getMonth() });
 
   const selDate = new Date(selected + 'T12:00:00');
   const selSession = sessionForDate(data, selDate);
@@ -101,11 +142,14 @@ function Calendar({ data }: { data: PlayerData }) {
   return (
     <section className="card cal" aria-labelledby="cal-title">
       <div className="cal__head">
-        <h2 className="card__title" id="cal-title">
-          {open ? `${MONTHS[cursor.getMonth()]} ${cursor.getFullYear()}` : 'Ma semaine'}
+        <button type="button" className="icon-btn icon-btn--sm" aria-label="Mois précédent" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}>
+          <Icon name="chevL" size={18} />
+        </button>
+        <h2 className="cal__title" id="cal-title">
+          {MONTHS[cursor.getMonth()]} {cursor.getFullYear()}
         </h2>
-        <button type="button" className={open ? 'cal__toggle cal__toggle--open' : 'cal__toggle'} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          {open ? 'Voir la semaine' : 'Voir le mois'} <Icon name="chevD" size={18} />
+        <button type="button" className="icon-btn icon-btn--sm" aria-label="Mois suivant" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}>
+          <Icon name="chevR" size={18} />
         </button>
       </div>
 
@@ -132,19 +176,20 @@ function Calendar({ data }: { data: PlayerData }) {
               onClick={() => setSelected(iso)}
             >
               <span className="cal__num">{d.getDate()}</span>
-              <i className="cal__mark" aria-hidden="true">
-                {(st === 'done' || st === 'rest-done') && <Icon name="check" size={10} />}
-              </i>
             </button>
           );
         })}
       </div>
 
-      {open && (
-        <div className="cal__nav">
-          <button type="button" className="icon-btn" aria-label="Mois précédent" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}>
-            <Icon name="chevL" />
-          </button>
+      <div className="cal__detail" aria-live="polite">
+        <span className={`cal__dot cal__dot--${selState}`} aria-hidden="true" />
+        <div>
+          <strong>{selected === todayIso ? "Aujourd'hui" : formatLongDate(selDate)}</strong>
+          <span>
+            {selSession ? selSession.name : 'Repos'} · {STATE_LABEL[selState]}
+          </span>
+        </div>
+        {(cursor.getMonth() !== today.getMonth() || selected !== todayIso) && (
           <button
             type="button"
             className="link-btn"
@@ -155,158 +200,172 @@ function Calendar({ data }: { data: PlayerData }) {
           >
             Aujourd'hui
           </button>
-          <button type="button" className="icon-btn" aria-label="Mois suivant" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}>
-            <Icon name="chevR" />
-          </button>
-        </div>
-      )}
-
-      <div className="cal__detail" aria-live="polite">
-        <span className={`cal__detail-dot cal__detail-dot--${selState}`} aria-hidden="true" />
-        <div>
-          <strong>{selected === todayIso ? "Aujourd'hui" : formatLongDate(selDate)}</strong>
-          <span>
-            {selSession ? selSession.name : 'Repos'} · {STATE_LABEL[selState]}
-          </span>
-        </div>
+        )}
       </div>
-
-      <ul className="cal__legend" aria-label="Légende">
-        <li>
-          <i className="lg lg--done" aria-hidden="true" /> Réalisée
-        </li>
-        <li>
-          <i className="lg lg--planned" aria-hidden="true" /> Prévue
-        </li>
-        <li>
-          <i className="lg lg--missed" aria-hidden="true" /> Manquée
-        </li>
-      </ul>
     </section>
   );
 }
 
 export function Home({ data, onStart }: { data: PlayerData; onStart: (s: SessionTemplate) => void }) {
+  const { href } = usePlayer();
   const today = new Date();
+  const todayIso = toISO(today);
   const { score, missed, done } = recoveryScore(data, today);
-  const streak = currentStreak(data, today);
+  const { level } = recoveryLevel(score);
+  const info = streakInfo(data, today);
+  const streak = info.streak;
   const tpl = sessionForDate(data, today);
-  const doneToday = data.completed.includes(toISO(today));
+  const doneToday = data.completed.includes(todayIso);
   const session = tpl ?? SESSIONS.mobilite;
   const built = buildSession(data, session);
   const variants = built.exercises.filter((e) => e.isVariant).length;
   const gearIds = new Set(built.exercises.filter((e) => e.needs && !e.isVariant).map((e) => e.needs!));
   const gear = EQUIPMENT.filter((e) => gearIds.has(e.id)).map((e) => e.label);
+  const plan = weekPlan(data);
+  const start = startOfWeek(today);
+  const p = data.profile;
+
+  // Répartition par type de séance (façon « macros ») : séances réalisées / prévues cette semaine.
+  const byTag = TAGS.map((tag) => {
+    let total = 0;
+    let ok = 0;
+    plan.forEach((s, i) => {
+      if (s?.tag !== tag) return;
+      total++;
+      if (dayState(data, addDays(start, i), today) === 'done') ok++;
+    });
+    return { tag, total, ok };
+  }).filter((t) => t.total > 0);
 
   return (
-    <div className="home">
-      <section className="hero">
-        <p className="hero__date">{formatLongDate(today)}</p>
-        <h1 className="hero__hello">Bonjour {data.profile?.firstName},</h1>
-        <p className="hero__text">aujourd'hui ta récupération est de</p>
-        <RecoveryScore score={score} />
-        <p className="hero__note">
-          {missed === 0
-            ? done > 0
-              ? 'Aucune séance manquée cette semaine. Continue comme ça !'
-              : 'Nouvelle semaine, compteur au max. À toi de le garder !'
-            : `${missed} séance${missed > 1 ? 's' : ''} manquée${missed > 1 ? 's' : ''} cette semaine : chaque séance faite compte.`}
+    <div className="journal">
+      <header className="jhead">
+        <div>
+          <p className="jhead__date">{formatLongDate(today)}</p>
+          <h1 className="jhead__hello">Bonjour {p?.firstName}</h1>
+        </div>
+        <span
+          className={info.doneToday ? 'streak streak--lit' : 'streak'}
+          aria-label={`Série : ${streak} séance${streak > 1 ? 's' : ''} de suite${info.doneToday ? ', séance du jour faite' : ''}`}
+        >
+          <Icon name="flame" size={20} filled />
+          <b aria-hidden="true">{streak}</b>
+        </span>
+        <Link href={href('/profil')} className="avatar" aria-label="Mon profil">
+          {(p?.firstName[0] ?? '') + (p?.lastName[0] ?? '')}
+        </Link>
+      </header>
+
+      <WeekStrip data={data} today={today} />
+
+      <section className={`card summary summary--${level}`} aria-labelledby="summary-title">
+        <h2 className="sr-only" id="summary-title">
+          Ta récupération cette semaine
+        </h2>
+        <div className="summary__top">
+          <div className="summary__stat">
+            <b>{done}</b>
+            <span>réalisées</span>
+          </div>
+          <RecoveryRing score={score} />
+          <div className="summary__stat">
+            <b>{missed}</b>
+            <span>manquées</span>
+          </div>
+        </div>
+        <p className="summary__advice">
+          <Icon name={level === 'good' ? 'check' : 'alert'} size={16} /> {recoveryAdvice(level)}
         </p>
+        <ul className="macros">
+          {byTag.map((t) => (
+            <li key={t.tag} className={`macro macro--${tagKey(t.tag)}`}>
+              <span className="macro__label">{t.tag}</span>
+              <span className="macro__bar" aria-hidden="true">
+                <i style={{ width: `${(t.ok / t.total) * 100}%` }} />
+              </span>
+              <span className="macro__val">
+                {t.ok} / {t.total}
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <WeekTimeline data={data} today={today}>
-        <section className="timeline__today" aria-labelledby="today-title">
-          <p className="timeline__eyebrow">
-            <Icon name={tpl ? tagIcon(session.tag) : 'moon'} size={15} /> Aujourd'hui · {tpl ? session.tag : 'Repos'}
-          </p>
-          <h2 className="timeline__title" id="today-title">
-            {tpl ? tpl.name : 'Repos, laisse ton corps récupérer'}
-          </h2>
-          {!tpl && <p className="timeline__goal">Envie de bouger quand même ? Une séance de mobilité légère est disponible.</p>}
-          <p className="timeline__meta">
-            <Icon name="clock" size={15} /> ~{built.minutes} min · {built.exercises.length} exercices · {gear.length ? gear.join(', ') : 'sans matériel'}
+      <div className="section-head section-head--stack">
+        <h2 className="section-title">Aujourd'hui</h2>
+        <p className="nudge">{todayNudge(info)}</p>
+      </div>
+
+      <article className={`card entry entry--big entry--${tagKey(session.tag)}${doneToday ? ' entry--done' : ''}`} aria-labelledby="today-title">
+        <span className="entry__icon" aria-hidden="true">
+          <Icon name={tpl ? tagIcon(session.tag) : 'moon'} size={26} />
+        </span>
+        <div className="entry__body">
+          <span className="entry__eyebrow">{tpl ? session.tag : 'Repos'}</span>
+          <h3 className="entry__title" id="today-title">
+            {tpl ? tpl.name : 'Mobilité légère (optionnelle)'}
+          </h3>
+          <p className="entry__meta">
+            ~{built.minutes} min · {built.exercises.length} exercices · {gear.length ? gear.join(', ') : 'sans matériel'}
             {variants > 0 && ` · ${variants} variante${variants > 1 ? 's' : ''}`}
           </p>
           {doneToday && (
-            <p className="timeline__done" role="status">
-              <Icon name="check" size={18} /> Séance du jour réalisée. Bravo !
+            <p className="entry__done" role="status">
+              <Icon name="check" size={14} /> Réalisée. Bravo !
             </p>
           )}
-          <button type="button" className={doneToday ? 'btn btn--ghost btn--block btn--lg' : 'btn btn--primary btn--block btn--lg'} onClick={() => onStart(session)}>
-            <Icon name="play" /> {doneToday ? 'Refaire la séance' : tpl ? 'Commencer' : 'Commencer la mobilité'}
-          </button>
-        </section>
-      </WeekTimeline>
+        </div>
+        <button
+          type="button"
+          className="entry__add"
+          aria-label={doneToday ? 'Refaire la séance' : 'Commencer la séance'}
+          onClick={() => onStart(session)}
+        >
+          <Icon name={doneToday ? 'check' : 'play'} size={22} />
+        </button>
+      </article>
 
+      <div className="section-head">
+        <h2 className="section-title">Ma semaine</h2>
+        {info.best > 1 && <span className="section-aside">Record : {info.best}</span>}
+      </div>
+
+      <ul className="entries">
+        {plan.map((s, i) => {
+          const d = addDays(start, i);
+          const iso = toISO(d);
+          if (iso === todayIso) return null;
+          const st = dayState(data, d, today);
+          const past = iso < todayIso;
+          const label = past && st === 'planned' ? '' : ROW_STATE[st];
+          return (
+            <li key={iso} className={`entry entry--${s ? tagKey(s.tag) : 'rest'} entry--${st}${past ? ' entry--past' : ''}`}>
+              <span className="entry__icon" aria-hidden="true">
+                <Icon name={s ? tagIcon(s.tag) : 'moon'} size={20} />
+              </span>
+              <div className="entry__body">
+                <span className="entry__eyebrow">
+                  {DAY_NAMES[i]} {d.getDate()}
+                </span>
+                <strong className="entry__title">{s ? s.name : 'Repos'}</strong>
+              </div>
+              {label && s && <span className={`state state--${st}`}>{label}</span>}
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="section-head">
+        <h2 className="section-title">Historique</h2>
+        <span className="section-aside">{data.completed.length} au total</span>
+      </div>
       <Calendar data={data} />
-
-      <p className="totals">
-        <span>
-          <b>{done}</b>/{SESSIONS_PER_WEEK} cette semaine
-        </span>
-        <span>
-          {streak > 1 ? 'séances de suite' : 'série'} <b>{streak}</b>
-        </span>
-        <span>
-          <b>{data.completed.length}</b> au total
-        </span>
-      </p>
     </div>
   );
 }
 
-const DAY_ABBR = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
-const TIMELINE_STATE: Record<DayState, string> = {
-  done: 'Réalisée',
-  'rest-done': 'Séance bonus réalisée',
-  missed: 'Manquée',
-  planned: 'Prévue',
-  rest: '',
-};
-
-/**
- * Frise de la semaine (lundi → dimanche), structure principale de l'accueil.
- * La ligne du jour accueille la séance du jour (passée en enfant) avec son bouton.
- */
-function WeekTimeline({ data, today, children }: { data: PlayerData; today: Date; children: ReactNode }) {
-  const plan = weekPlan(data);
-  const start = startOfWeek(today);
-  const todayIso = toISO(today);
-  return (
-    <ol className="timeline" aria-label="Ta semaine">
-      {plan.map((s, i) => {
-        const d = addDays(start, i);
-        const iso = toISO(d);
-        const st = dayState(data, d, today);
-        const isToday = iso === todayIso;
-        const past = iso < todayIso;
-        // Jour passé encore « prévu » = avant l'inscription : ni manqué, ni à venir, donc sans libellé.
-        const label = past && st === 'planned' ? '' : TIMELINE_STATE[st];
-        const cls = ['timeline__row', `timeline__row--${st}`, isToday && 'timeline__row--today', past && 'timeline__row--past']
-          .filter(Boolean)
-          .join(' ');
-        return (
-          <li key={iso} className={cls} aria-current={isToday ? 'date' : undefined}>
-            <span className="timeline__day" aria-hidden="true">
-              <span>{DAY_ABBR[i]}</span>
-              <b>{d.getDate()}</b>
-            </span>
-            <span className="timeline__node" aria-hidden="true">
-              {(st === 'done' || st === 'rest-done') && <Icon name="check" size={12} />}
-              {st === 'rest' && <Icon name="moon" size={12} />}
-            </span>
-            {isToday ? (
-              children
-            ) : (
-              <div className="timeline__item">
-                <span className="sr-only">{formatLongDate(d)} : </span>
-                <strong>{s ? s.name : 'Repos'}</strong>
-                {label && <small>{label}</small>}
-              </div>
-            )}
-          </li>
-        );
-      })}
-    </ol>
-  );
+function tagKey(tag: string) {
+  if (tag === 'Récupération') return 'recup';
+  if (tag === 'Mobilité') return 'mob';
+  return 'prev';
 }

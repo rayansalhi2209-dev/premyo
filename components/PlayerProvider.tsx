@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Toast } from './ui';
-import { clearPlayer, emptyPlayer, loadPlayer, resolvePlayerId, savePlayer, type PlayerData } from '@/lib/store';
+import { clearPlayer, emptyPlayer, loadPlayer, resolvePlayerId, resolveTheme, savePlayer, type PlayerData } from '@/lib/store';
 
 interface PlayerContextValue {
   /** false tant que les données du navigateur ne sont pas chargées (rendu serveur / 1re peinture) */
@@ -34,12 +34,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   // Le thème initial est posé avant le rendu par THEME_BOOT_SCRIPT (pas de flash) ; ici on suit les changements.
   // La barre d'état du téléphone (meta theme-color) suit aussi le thème choisi.
+  // En mode « Automatique », on suit en direct le passage clair / sombre de l'appareil.
   useEffect(() => {
     if (!ready) return;
     const root = document.documentElement;
-    root.dataset.theme = data.settings.theme;
-    const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
-    if (bg) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
+    const apply = () => {
+      root.dataset.theme = resolveTheme(data.settings.theme);
+      const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+      if (bg) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
+    };
+    apply();
+    if (data.settings.theme !== 'system') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
   }, [ready, data.settings.theme]);
 
   const update = useCallback(
