@@ -1624,6 +1624,22 @@ button {
 .session--done .muted {
   margin-bottom: 0;
 }
+.session--soon .win {
+  margin-bottom: var(--sp-8);
+}
+.soon__icon {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: var(--r-full);
+  background: var(--variant-soft);
+  color: var(--mob);
+}
+.soon__hint {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-sm);
+}
 .confetti {
   position: absolute;
   left: 50%;

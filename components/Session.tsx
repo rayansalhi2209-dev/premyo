@@ -13,10 +13,35 @@ type Phase = 'overview' | 'ready' | 'work' | 'rest' | 'done';
 
 /** Séance en blocs (programme 45 min) ou séance classique en tours. */
 export function SessionPage(props: SessionProps) {
-  return props.tpl.blocks ? <BlockSession {...props} blocks={props.tpl.blocks} /> : <RoundSession {...props} />;
+  return props.tpl.blocks ? <BlockSession {...props} blocks={props.tpl.blocks} /> : <SessionSoon onExit={props.onExit} />;
 }
 
-function RoundSession({ data, tpl, onExit, onComplete, onFeedback }: SessionProps) {
+/** Séances de 15 et 30 min : pas encore disponibles, seul le programme 45 min est ouvert. */
+function SessionSoon({ onExit }: { onExit: () => void }) {
+  return (
+    <div className="session session--done session--soon">
+      <div className="win">
+        <div className="soon__icon" aria-hidden="true">
+          <Icon name="clock" size={44} />
+        </div>
+        <h1 className="win__title">Bientôt disponible</h1>
+        <p className="win__text">
+          Les séances de 15 et 30 min sont indisponibles pour le moment. Elles arrivent très bientôt&nbsp;!
+        </p>
+        <p className="win__text soon__hint">
+          En attendant, choisis 45 min dans « Mes disponibilités » pour profiter du programme complet.
+        </p>
+      </div>
+      <button type="button" className="btn btn--primary btn--block btn--lg" onClick={onExit}>
+        Retour à l'accueil
+      </button>
+    </div>
+  );
+}
+
+
+/** Séance classique en tours : gardée pour le retour des séances 15 et 30 min. */
+export function RoundSession({ data, tpl, onExit, onComplete, onFeedback }: SessionProps) {
   // Le contenu de la séance est figé au lancement (la validation ne doit pas le recalculer).
   const [{ exercises, rounds, minutes }] = useState(() => buildSession(data, tpl));
   const steps = useMemo(() => Array.from({ length: rounds }, (_, r) => exercises.map((e) => ({ ...e, round: r + 1 }))).flat(), [exercises, rounds]);
