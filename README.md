@@ -30,13 +30,14 @@ Chaque joueur reçoit un lien du type `https://…/?j=abcd1234` (copiable dans *
 
 Voir [`docs/ETUDE-PROJET.md`](docs/ETUDE-PROJET.md) : audit, compétences mobilisées, ce qui a été fait, limites et prochaines étapes.
 
-## Identité visuelle « Journal »
+## Identité visuelle « Terrain de nuit » × journal
 
 Tokens dans `app/globals.css` (aucune couleur en dur dans les composants) :
 
-- **Style** : interface claire façon journal de suivi — fonds chauds (blanc cassé, crème), cartes très arrondies, ombres diffuses. Le thème suit par défaut le réglage clair / sombre de l’appareil (*Réglages* → Thème : Automatique, Clair ou Sombre).
-- **Couleurs** : action vert frais (`--action`), une couleur par type de séance (`--prev` bleu, `--mob` orange, `--recup` violet) pour les pastilles d’icônes et les barres de progression.
-- **Typo** : SF Pro Rounded sur iPhone / Mac (`ui-rounded`), Nunito variable ailleurs. Esprit Apple : couleurs système iOS, liste groupée, barres translucides (flou), retour immédiat à l’appui, réglages d’accessibilité (mouvement, transparence, contraste) respectés.
+- **Style** : ambiance sport — pelouse sous les projecteurs (fond noir-vert, halo, bandes de tonte), lignes à la craie, chasuble jaune fluo pour l’action. Le sombre est le thème par défaut ; *Réglages* → Thème propose aussi Clair (craie sur papier, boutons encre au texte fluo) et Automatique.
+- **Cartons** : carton rouge = séance manquée (frise, calendrier, liste de la semaine, écran de fin), carton jaune = variante d’exercice. Toujours accompagnés d’un libellé.
+- **Couleurs** : action fluo (`--action`), une couleur par type de séance (`--prev` bleu ciel, `--mob` orange, `--recup` violet) pour les pastilles d’icônes et les barres de progression.
+- **Typo** : Archivo variable ; titres en largeur étendue, gras et en capitales, comme un flocage de maillot ; chiffres façon tableau d’affichage. Retour immédiat à l’appui, barres translucides, réglages d’accessibilité (mouvement, transparence, contraste) respectés.
 - **Accueil** : frise horizontale des jours, carte résumé avec anneau de récupération (X/6, ou X/7 avec le programme 45 min), réalisées / manquées et barres par type, carte « Aujourd’hui » avec bouton rond, liste de la semaine, calendrier du mois.
 - **Séance (façon carnet d’entraînement)** : aperçu avec bouton Démarrer en haut et une carte par exercice (tableau des tours) ; en cours, barre de stats (durée écoulée, exercices, tour), liste du tour avec coches vertes, panneau de repos en bas (−15 s, +15 s, Passer).
 - **Motivation (inspirée de Duolingo, `lib/motivation.ts`)** : compteur de série en haut de l’accueil (flamme grise tant que la séance du jour n’est pas faite), phrase d’encouragement au-dessus de la séance du jour, record de série, paliers fêtés (3, 7, 14, 30, 50, 100, 200, 365), écran de fin avec la série qui monte d’un cran et les coches de la semaine.

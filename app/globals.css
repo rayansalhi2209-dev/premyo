@@ -1,113 +1,128 @@
 /* =====================================================================
-   PREMYO — système de design « Journal », esprit Apple
-   Journal de suivi (cartes, anneau, frise, onglets), ambiance douce et chaude, principes iOS :
-   couleurs système, listes groupées, matériaux translucides, gros titres,
-   retour immédiat à l'appui, mouvements sans rebond, accessibilité.
+   PREMYO — système de design « Terrain de nuit » × journal
+   Identité sport : pelouse sous les projecteurs, lignes à la craie, chasuble fluo,
+   titres floqués comme un maillot, cartons jaune (variante) et rouge (séance manquée).
+   Structure journal (anneau, frise, cartes, onglets) et principes iOS : retour immédiat
+   à l'appui, mouvements sans rebond, accessibilité.
    Aucun composant ne doit coder une valeur en dur.
    ===================================================================== */
 
 :root,
-[data-theme='light'] {
-  /* Fonds chauds (ambiance douce) : blanc cassé, crème */
-  --bg: #f6f2ec;
-  --surface: #fffdf9;
-  --surface-2: #f1ebe3;
-  --surface-3: #e6ded3;
-  --line: rgba(80, 60, 40, 0.12);
-  --line-strong: rgba(80, 60, 40, 0.26);
-  --scrim: rgba(30, 20, 10, 0.3);
+[data-theme='dark'] {
+  /* Surfaces : noir-vert de pelouse la nuit */
+  --bg: #080c0a;
+  --bg-glow: rgba(212, 255, 63, 0.08); /* halo des projecteurs */
+  --mow: rgba(236, 244, 238, 0.012); /* bandes de tonte */
+  --chalk: rgba(236, 244, 238, 0.09); /* lignes du terrain */
+  --surface: #111814;
+  --surface-2: #19221c;
+  --surface-3: #25302a;
+  --line: rgba(226, 240, 230, 0.1);
+  --line-strong: rgba(226, 240, 230, 0.22);
+  --scrim: rgba(2, 4, 3, 0.72);
 
-  --text: #221c17;
-  --muted: #776a5d;
+  /* Texte : blanc craie */
+  --text: #eef2ea;
+  --muted: #95a399;
 
-  /* Action : vert système, assombri pour garder 3:1 avec l'icône blanche */
-  --brand: #34c759;
-  --action: #23a047;
-  --action-hover: #1e8f3f;
-  --on-action: #ffffff;
-  --accent: #1b8a3c;
-  --accent-soft: rgba(52, 199, 89, 0.14);
+  /* Marque & action : jaune fluo chasuble, texte noir dessus (16:1) */
+  --brand: #d4ff3f;
+  --action: #d4ff3f;
+  --action-hover: #e3ff7d;
+  --on-action: #0a0f0c;
+  --accent: #cdf542;
+  --accent-soft: rgba(212, 255, 63, 0.12);
 
-  /* Familles de séances : bleu, orange, violet système */
-  --prev: #007aff;
-  --prev-soft: rgba(0, 122, 255, 0.12);
-  --mob: #ff9500;
-  --mob-soft: rgba(255, 149, 0, 0.14);
-  --recup: #af52de;
-  --recup-soft: rgba(175, 82, 222, 0.13);
+  /* Familles de séances : bleu ciel, orange, violet (lisibles sur la pelouse) */
+  --prev: #4cc3ff;
+  --prev-soft: rgba(76, 195, 255, 0.16);
+  --mob: #ff9f1c;
+  --mob-soft: rgba(255, 159, 28, 0.16);
+  --recup: #b892ff;
+  --recup-soft: rgba(184, 146, 255, 0.17);
 
-  /* Statut — toujours accompagné d'une icône et d'un libellé. */
-  --good: #34c759;
-  --good-strong: #23a047;
-  --on-good: #ffffff;
-  --warn: #ff9500;
-  --bad: #ff3b30;
-  --bad-soft: rgba(255, 59, 48, 0.12);
-  --variant: #ffcc00;
-  --on-variant: #1a1400;
-  --variant-soft: rgba(255, 204, 0, 0.18);
+  /* Statut — toujours accompagné d'une icône et d'un libellé.
+     Carton jaune = variante, carton rouge = séance manquée. */
+  --good: #cdf542;
+  --good-strong: #d4ff3f;
+  --on-good: #0a0f0c;
+  --warn: #ff9f1c;
+  --bad: #ff4d4d;
+  --bad-soft: rgba(255, 77, 77, 0.14);
+  --card-red: #ff3b3b;
+  --card-yellow: #ffd60a;
+  --variant: #ffd60a;
+  --on-variant: #141000;
+  --variant-soft: rgba(255, 214, 10, 0.15);
 
   /* Matériaux (barres flottantes) */
-  --material: rgba(250, 246, 240, 0.82);
-  --material-edge: rgba(80, 60, 40, 0.14);
+  --material: rgba(10, 15, 12, 0.84);
+  --material-edge: rgba(226, 240, 230, 0.1);
 
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-2: 0 20px 44px -20px rgba(0, 0, 0, 0.25);
-  --shadow-action: 0 8px 20px -8px rgba(35, 160, 71, 0.55);
-  --shadow-bar: none;
-  color-scheme: light;
-}
-
-[data-theme='dark'] {
-  --bg: #12100e;
-  --surface: #1d1a17;
-  --surface-2: #282420;
-  --surface-3: #36302b;
-  --line: rgba(130, 112, 95, 0.4);
-  --line-strong: rgba(160, 140, 120, 0.5);
-  --scrim: rgba(0, 0, 0, 0.55);
-  --text: #f7f1ea;
-  --muted: rgba(245, 235, 225, 0.62);
-  --brand: #30d158;
-  --action: #30d158;
-  --action-hover: #4ade74;
-  --on-action: #00230b;
-  --accent: #30d158;
-  --accent-soft: rgba(48, 209, 88, 0.16);
-  --prev: #0a84ff;
-  --prev-soft: rgba(10, 132, 255, 0.2);
-  --mob: #ff9f0a;
-  --mob-soft: rgba(255, 159, 10, 0.2);
-  --recup: #bf5af2;
-  --recup-soft: rgba(191, 90, 242, 0.2);
-  --good: #30d158;
-  --good-strong: #30d158;
-  --on-good: #00230b;
-  --warn: #ff9f0a;
-  --bad: #ff453a;
-  --bad-soft: rgba(255, 69, 58, 0.18);
-  --variant: #ffd60a;
-  --on-variant: #1a1400;
-  --variant-soft: rgba(255, 214, 10, 0.16);
-  --material: rgba(24, 21, 18, 0.82);
-  --material-edge: rgba(255, 240, 225, 0.12);
-  --shadow-1: none;
-  --shadow-2: 0 20px 44px -20px rgba(0, 0, 0, 0.8);
-  --shadow-action: 0 8px 20px -8px rgba(48, 209, 88, 0.45);
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --shadow-2: 0 18px 40px -20px rgba(0, 0, 0, 0.8);
+  --shadow-action: 0 12px 32px -14px rgba(212, 255, 63, 0.55);
   --shadow-bar: none;
   color-scheme: dark;
 }
 
+[data-theme='light'] {
+  /* Clair : craie sur papier, encre vert pelouse, boutons encre au texte fluo */
+  --bg: #f2f1ea;
+  --bg-glow: rgba(47, 125, 30, 0.07);
+  --mow: rgba(13, 21, 16, 0.018);
+  --chalk: rgba(13, 21, 16, 0.1);
+  --surface: #ffffff;
+  --surface-2: #ebeae1;
+  --surface-3: #dddcd1;
+  --line: rgba(13, 21, 16, 0.1);
+  --line-strong: rgba(13, 21, 16, 0.22);
+  --scrim: rgba(8, 12, 10, 0.45);
+  --text: #0d1510;
+  --muted: #59645c;
+  --brand: #2f7d1e;
+  --action: #0d1510;
+  --action-hover: #1f2b23;
+  --on-action: #d4ff3f;
+  --accent: #2c6e12;
+  --accent-soft: rgba(47, 125, 30, 0.1);
+  --prev: #0a6fd6;
+  --prev-soft: rgba(10, 111, 214, 0.1);
+  --mob: #c2570a;
+  --mob-soft: rgba(194, 87, 10, 0.1);
+  --recup: #7c3aed;
+  --recup-soft: rgba(124, 58, 237, 0.1);
+  --good: #2f7d1e;
+  --good-strong: #2f7d1e;
+  --on-good: #ffffff;
+  --warn: #b45309;
+  --bad: #d4202f;
+  --bad-soft: rgba(212, 32, 47, 0.08);
+  --card-red: #e3202f;
+  --card-yellow: #f5c400;
+  --variant: #e0b400;
+  --on-variant: #141000;
+  --variant-soft: rgba(224, 180, 0, 0.16);
+  --material: rgba(242, 241, 234, 0.86);
+  --material-edge: rgba(13, 21, 16, 0.12);
+  --shadow-1: 0 1px 2px rgba(13, 21, 16, 0.06);
+  --shadow-2: 0 14px 30px -18px rgba(13, 21, 16, 0.25);
+  --shadow-action: 0 12px 26px -14px rgba(13, 21, 16, 0.6);
+  --shadow-bar: none;
+  color-scheme: light;
+}
+
 :root {
-  /* Typographie : SF Pro Rounded sur les appareils Apple, Nunito ailleurs. */
-  --font: ui-rounded, 'SF Pro Rounded', 'Nunito Variable', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
-  --display: var(--font);
+  /* Typographie : Archivo variable. Titres en largeur étendue, comme un flocage de maillot. */
+  --font: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Archivo Variable', system-ui, sans-serif;
+  --display-width: 120%;
   --fs-xs: 12px;
-  --fs-sm: 15px;
-  --fs-md: 17px;
-  --fs-lg: 20px;
-  --fs-xl: 28px;
-  --fs-2xl: 34px;
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --fs-lg: 19px;
+  --fs-xl: 26px;
+  --fs-2xl: 32px;
   --fs-hero: 64px;
 
   /* Espacement (base 4) */
@@ -154,7 +169,11 @@ body {
   font-size: var(--fs-md);
   line-height: 1.5;
   color: var(--text);
-  background: var(--bg);
+  background:
+    radial-gradient(90% 45% at 50% -8%, var(--bg-glow), transparent 70%),
+    repeating-linear-gradient(180deg, transparent 0 88px, var(--mow) 88px 176px),
+    var(--bg);
+  background-attachment: fixed;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
@@ -2668,4 +2687,316 @@ button {
   .splash__dot {
     opacity: 1;
   }
+}
+
+/* =====================================================================
+   Identité sport « Terrain de nuit »
+   Titres floqués (Archivo étendu, gras, capitales), chiffres de tableau d'affichage,
+   lignes de craie, chasuble fluo, cartons jaune et rouge.
+   ===================================================================== */
+
+/* Titres floqués comme un maillot */
+.page-title,
+.jhead__hello,
+.wk-title,
+.win__title,
+.welcome__title,
+.section-title,
+.card__title,
+.cal__title,
+.appbar__title {
+  font-family: var(--display);
+  font-stretch: var(--display-width);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+.page-title,
+.jhead__hello,
+.wk-title,
+.win__title,
+.welcome__title {
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.jhead__hello {
+  font-size: var(--fs-xl);
+}
+.wk-title {
+  font-size: var(--fs-xl);
+}
+.section-title {
+  font-size: var(--fs-md);
+  letter-spacing: 0.01em;
+}
+.card__title,
+.cal__title {
+  font-size: var(--fs-sm);
+  letter-spacing: 0.04em;
+}
+.appbar__title {
+  font-size: var(--fs-md);
+}
+
+/* Sur-titres : petites capitales espacées, comme un tableau de match */
+.jhead__date,
+.entry__eyebrow,
+.summary__stat span,
+.strip__letter,
+.cal__grid--labels,
+.wk-bar__stats dt {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.jhead__date {
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+.entry__eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Chiffres de tableau d'affichage */
+.ring__center strong,
+.summary__stat b,
+.win__count,
+.wk-bar__stats dd,
+.wk-stats dd,
+.wk-now__timer,
+.wk-rest__time,
+.streak b {
+  font-family: var(--display);
+  font-stretch: var(--display-width);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.ring__center strong {
+  font-size: 48px;
+  letter-spacing: -0.03em;
+}
+
+/* Logo : italique étendu, le Y en fluo */
+.logo__word {
+  font-stretch: var(--display-width);
+  font-weight: 900;
+  font-style: italic;
+}
+
+/* Boutons principaux : capitales, comme « COMMENCER » sur la chasuble */
+.btn--primary,
+.btn--lg {
+  font-family: var(--display);
+  font-stretch: 110%;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Cartes : liseré de craie */
+.card,
+.entries {
+  border-color: var(--line);
+}
+.entry--big {
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background:
+    radial-gradient(120% 90% at 100% 0%, var(--accent-soft), transparent 60%),
+    var(--surface);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 6%, transparent), var(--shadow-2);
+}
+.entry--big.entry--done {
+  border-color: var(--line);
+  box-shadow: var(--shadow-1);
+}
+
+/* Barre d'onglets : matériau sombre et onglet actif en fluo */
+.tabbar {
+  background: var(--material);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border-top-color: var(--material-edge);
+}
+.tabbar__tab[aria-current='page'] {
+  color: var(--accent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tabbar {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- Cartons ---------- */
+/* Carton rouge = séance manquée, carton jaune = variante. Toujours avec un libellé à côté. */
+.rcard,
+.ycard {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 9px;
+  height: 12px;
+  border-radius: 1.5px;
+  background: var(--card-red);
+  transform: rotate(10deg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  vertical-align: -1px;
+}
+.ycard {
+  background: var(--card-yellow);
+}
+.summary__stat span {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+.summary__stat--missed b {
+  position: relative;
+}
+.summary__stat--missed .rcard {
+  position: absolute;
+  top: 2px;
+  right: -14px;
+}
+
+/* Frise : un carton rouge sur le jour manqué */
+.strip__num {
+  position: relative;
+}
+.strip__day--missed .strip__num {
+  box-shadow: inset 0 0 0 2px var(--line);
+  color: var(--muted);
+}
+.strip__day--missed .strip__num::after,
+.cal__day--missed::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -2px;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--card-red);
+  transform: rotate(12deg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* Calendrier : fini les pastilles rouges pleines, un petit carton à la place */
+.cal__day {
+  position: relative;
+}
+.cal__day--missed {
+  color: var(--muted);
+  background: transparent;
+}
+.cal__day--missed::after {
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 10px;
+  border-radius: 1.5px;
+}
+.cal__day--done,
+.cal__day--rest-done,
+.cal__day--done:hover,
+.cal__day--rest-done:hover {
+  background: var(--good);
+  color: var(--on-good);
+}
+.cal__day--sel {
+  box-shadow: inset 0 0 0 2px var(--text);
+  background: var(--surface-3);
+  color: var(--text);
+}
+.cal__day--sel:hover {
+  background: var(--surface-3);
+}
+.cal__day--done.cal__day--sel {
+  background: var(--good);
+  color: var(--on-good);
+}
+.cal__dot--missed {
+  width: 9px;
+  height: 12px;
+  border-radius: 1.5px;
+  transform: rotate(10deg);
+  background: var(--card-red);
+}
+.cal__legend {
+  list-style: none;
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+.cal__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cal__legend-done,
+.cal__legend-today {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--good);
+}
+.cal__legend-today {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* Liste de la semaine : « Manquée » avec son carton */
+.state--missed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.state--missed::before {
+  content: '';
+  width: 8px;
+  height: 11px;
+  border-radius: 1.5px;
+  background: var(--card-red);
+  transform: rotate(10deg);
+}
+
+/* Variante : carton jaune */
+.wk-variant {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  padding: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+}
+.wk-variant::before {
+  content: '';
+  width: 8px;
+  height: 11px;
+  border-radius: 1.5px;
+  background: var(--card-yellow);
+  transform: rotate(10deg);
+}
+
+/* Écran de fin : la semaine avec ses cartons */
+.win__day--missed i {
+  width: 20px;
+  height: 27px;
+  margin: 0 4px;
+  border-radius: 3px;
+  background: var(--card-red);
+  transform: rotate(10deg);
+}
+
+/* Démonstrations : planche blanche « tableau tactique » posée sur la pelouse */
+[data-theme='dark'] .wk-move__anim,
+[data-theme='dark'] .wk-demo__anim,
+[data-theme='dark'] .wk-ex__thumb {
+  box-shadow: 0 0 0 1px var(--line);
 }

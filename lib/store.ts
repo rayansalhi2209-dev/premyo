@@ -54,8 +54,10 @@ export interface Availability {
 }
 
 export interface Settings {
-  /** « system » suit le thème clair / sombre de l'appareil. */
+  /** « system » suit le thème clair / sombre de l'appareil. Par défaut : sombre (« Terrain de nuit »). */
   theme: 'system' | 'dark' | 'light';
+  /** Version des réglages : 2 = le sombre est le thème par défaut. */
+  v?: number;
   restSeconds: number;
   sound: boolean;
   vibration: boolean;
@@ -75,7 +77,7 @@ export interface PlayerData {
   createdAt: string;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'system', restSeconds: 15, sound: true, vibration: true };
+export const DEFAULT_SETTINGS: Settings = { v: 2, theme: 'dark', restSeconds: 15, sound: true, vibration: true };
 
 const KEY_PREFIX = 'premyo:player:';
 const LAST_ID_KEY = 'premyo:lastId';
@@ -152,11 +154,21 @@ export function loadPlayer(id: string): PlayerData {
       ...parsed,
       introSeen: parsed.introSeen ?? Boolean(parsed.profile),
       feedback: parsed.feedback ?? {},
-      settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
+      settings: migrateSettings(parsed.settings),
     };
   } catch {
     return emptyPlayer();
   }
+}
+
+/**
+ * Réglages enregistrés avant le retour de l'identité « Terrain de nuit » : « Automatique » était la valeur
+ * par défaut, pas un choix du joueur. On passe donc ces joueurs en sombre, une seule fois.
+ */
+function migrateSettings(saved?: Partial<Settings>): Settings {
+  const s = { ...DEFAULT_SETTINGS, ...saved };
+  if ((saved?.v ?? 1) < 2 && s.theme === 'system') s.theme = 'dark';
+  return { ...s, v: 2 };
 }
 
 export function savePlayer(id: string, data: PlayerData) {
@@ -210,7 +222,7 @@ export function resolveTheme(theme: Settings['theme']): 'dark' | 'light' {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-export const THEME_BOOT_SCRIPT = `(function(){try{var t='system';var u=new URL(location.href);var id=u.searchParams.get('j')||localStorage.getItem('${LAST_ID_KEY}');if(id){var d=JSON.parse(localStorage.getItem('${KEY_PREFIX}'+id)||'null');if(d&&d.settings&&d.settings.theme)t=d.settings.theme;}if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#f6f2ec':'#12100e');}catch(e){}})();`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var t='dark';var u=new URL(location.href);var id=u.searchParams.get('j')||localStorage.getItem('${LAST_ID_KEY}');if(id){var d=JSON.parse(localStorage.getItem('${KEY_PREFIX}'+id)||'null');if(d&&d.settings&&d.settings.theme&&(d.settings.theme!=='system'||d.settings.v>=2))t=d.settings.theme;}if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#f2f1ea':'#080c0a');}catch(e){}})();`;
 
 export function formatLongDate(d: Date): string {
   return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });

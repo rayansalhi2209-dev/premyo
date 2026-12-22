@@ -181,6 +181,18 @@ function Calendar({ data }: { data: PlayerData }) {
         })}
       </div>
 
+      <ul className="cal__legend" aria-label="Légende">
+        <li>
+          <i className="cal__legend-done" aria-hidden="true" /> Réalisée
+        </li>
+        <li>
+          <i className="rcard" aria-hidden="true" /> Manquée
+        </li>
+        <li>
+          <i className="cal__legend-today" aria-hidden="true" /> Aujourd'hui
+        </li>
+      </ul>
+
       <div className="cal__detail" aria-live="polite">
         <span className={`cal__dot cal__dot--${selState}`} aria-hidden="true" />
         <div>
@@ -269,8 +281,11 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
             <span>réalisées</span>
           </div>
           <RecoveryRing score={score} total={perWeek} />
-          <div className="summary__stat">
-            <b>{missed}</b>
+          <div className="summary__stat summary__stat--missed">
+            <b>
+              {missed}
+              <i className="rcard" aria-hidden="true" />
+            </b>
             <span>manquées</span>
           </div>
         </div>

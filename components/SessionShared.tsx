@@ -143,7 +143,7 @@ export function SessionDone({
           const ok = st === 'done' || st === 'rest-done';
           const isToday = toISO(d) === toISO(today);
           return (
-            <li key={i} className={['win__day', ok && 'win__day--ok', isToday && 'win__day--today'].filter(Boolean).join(' ')}>
+            <li key={i} className={['win__day', ok && 'win__day--ok', st === 'missed' && 'win__day--missed', isToday && 'win__day--today'].filter(Boolean).join(' ')}>
               <span aria-hidden="true">{l}</span>
               <i aria-hidden="true">{ok && <Icon name="check" size={14} />}</i>
             </li>

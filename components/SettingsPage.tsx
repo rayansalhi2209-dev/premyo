@@ -44,9 +44,9 @@ export function SettingsPage({
           <ChipGroup
             name="Thème"
             options={[
-              { id: 'system', label: 'Automatique' },
-              { id: 'light', label: 'Clair' },
               { id: 'dark', label: 'Sombre' },
+              { id: 'light', label: 'Clair' },
+              { id: 'system', label: 'Automatique' },
             ]}
             value={[s.theme]}
             onChange={(n) => setS({ ...s, theme: n[0] as Settings['theme'] })}
