@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/archivo/wdth-italic.css';
 import './globals.css';
+import { InstallGuideProvider } from '@/components/InstallGuide';
 import { PlayerProvider } from '@/components/PlayerProvider';
 import { Splash, SPLASH_BOOT_SCRIPT } from '@/components/Splash';
 import { THEME_BOOT_SCRIPT } from '@/lib/store';
@@ -33,7 +34,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <Splash />
-        <PlayerProvider>{children}</PlayerProvider>
+        <PlayerProvider>
+          <InstallGuideProvider>{children}</InstallGuideProvider>
+        </PlayerProvider>
       </body>
     </html>
   );

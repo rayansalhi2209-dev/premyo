@@ -3000,3 +3000,483 @@ button {
 [data-theme='dark'] .wk-ex__thumb {
   box-shadow: 0 0 0 1px var(--line);
 }
+
+/* =====================================================================
+   Tuto « PREMYO sur l'écran d'accueil » : feuille du bas en 4 étapes illustrées
+   ===================================================================== */
+:root {
+  --logo-bg: #d4ff3f;
+  --logo-ink: #0a0f0c;
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ig {
+  width: 100%;
+  max-width: 520px;
+  max-height: 100dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: visible;
+}
+.ig::backdrop {
+  background: var(--scrim);
+  animation: ig-fade 300ms var(--ease-out);
+}
+.ig__sheet {
+  position: relative;
+  max-height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sp-3) var(--sp-5) calc(var(--sp-5) + env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
+  border-top: 1px solid var(--line);
+  background:
+    radial-gradient(110% 40% at 50% 0%, var(--bg-glow), transparent 70%),
+    var(--surface);
+  text-align: center;
+  animation: ig-up 450ms var(--ease-drawer);
+}
+.ig__grip {
+  display: block;
+  width: 40px;
+  height: 5px;
+  margin: 0 auto var(--sp-3);
+  border-radius: var(--r-full);
+  background: var(--line-strong);
+}
+.ig__close {
+  position: absolute;
+  top: var(--sp-3);
+  right: var(--sp-3);
+}
+.ig__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--sp-2);
+  padding: 3px 10px;
+  border-radius: var(--r-full);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ig__title {
+  margin: 0 auto var(--sp-2);
+  max-width: 16ch;
+  font-family: var(--display);
+  font-stretch: var(--display-width);
+  font-weight: 900;
+  font-size: var(--fs-xl);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.ig__lead {
+  margin: 0 auto var(--sp-4);
+  max-width: 34ch;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.ig__quick {
+  margin-bottom: var(--sp-4);
+}
+.ig__tabs {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: var(--sp-4);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+}
+.ig__tab {
+  min-width: 112px;
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 800;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+.ig__tab--on {
+  background: var(--action);
+  color: var(--on-action);
+}
+.ig__stage {
+  display: grid;
+  place-items: center;
+  touch-action: pan-y;
+}
+.ig-phone {
+  display: block;
+  height: min(300px, 36dvh);
+  width: auto;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.35));
+  animation: ig-swap 350ms var(--ease-out);
+}
+.ig__copy {
+  min-height: 118px;
+  margin-top: var(--sp-4);
+}
+.ig__count {
+  margin: 0;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.ig__steptitle {
+  margin: 4px 0;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.ig__steptext {
+  margin: 0 auto;
+  max-width: 34ch;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.ig__note {
+  margin: var(--sp-3) auto 0;
+  max-width: 38ch;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  text-align: left;
+}
+.ig__dots {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: var(--sp-4) 0;
+  padding: 0;
+}
+.ig__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-full);
+  background: var(--line-strong);
+  transition: width var(--t-base) var(--ease-out), background var(--t-base) var(--ease-out);
+}
+.ig__dot--done {
+  background: var(--accent);
+  opacity: 0.5;
+}
+.ig__dot--on {
+  width: 24px;
+  background: var(--accent);
+}
+.ig__nav {
+  display: flex;
+  gap: var(--sp-2);
+}
+.ig__nav .btn {
+  flex: 1;
+}
+.ig__next {
+  flex: 2 !important;
+}
+
+/* Dessin du téléphone */
+.ig-phone__body {
+  fill: var(--surface-3);
+}
+.ig-phone__screen {
+  fill: var(--bg);
+}
+.ig-phone__notch {
+  fill: var(--surface-3);
+}
+.ig-bar {
+  fill: var(--surface-3);
+}
+.ig-url {
+  fill: var(--muted);
+  font-size: 8px;
+  font-weight: 600;
+}
+.ig-lines rect {
+  fill: var(--surface-3);
+}
+.ig-toolbar {
+  fill: var(--surface);
+}
+.ig-glyph {
+  fill: none;
+  stroke: var(--prev);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ig-glyph--fill {
+  fill: var(--text);
+  stroke: none;
+}
+.ig-scrim {
+  fill: rgba(0, 0, 0, 0.4);
+}
+.ig-panel {
+  fill: var(--surface);
+}
+.ig-panel--shadow {
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+}
+.ig-grip {
+  fill: var(--line-strong);
+}
+.ig-row {
+  fill: var(--surface-2);
+}
+.ig-row--on {
+  fill: var(--accent-soft);
+}
+.ig-rowicon {
+  fill: var(--line-strong);
+}
+.ig-rowtext {
+  fill: var(--text);
+  font-size: 8.5px;
+  font-weight: 600;
+}
+.ig-rowtext--muted {
+  fill: var(--muted);
+}
+.ig-rowtext--bold {
+  font-weight: 800;
+}
+.ig-switch {
+  fill: var(--good);
+}
+.ig-switch__knob {
+  fill: #fff;
+}
+.ig-app {
+  fill: var(--surface-3);
+}
+.ig-dock {
+  fill: var(--line);
+}
+.ig-applabel {
+  fill: var(--text);
+  font-size: 7px;
+  font-weight: 800;
+}
+.ig-premyo {
+  fill: var(--logo-bg);
+}
+.ig-premyo__p {
+  stroke: var(--logo-ink);
+}
+.ig-premyo__dot {
+  fill: var(--logo-ink);
+}
+
+/* Ce qu'il faut toucher : entouré en fluo, avec un doigt qui tape */
+.ig-hl {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ig-ring 1.6s var(--ease-out) 450ms infinite both;
+}
+.ig-hl--late {
+  animation-delay: 900ms;
+}
+.ig-tap {
+  opacity: 0;
+  animation: ig-show 300ms var(--ease-out) 350ms forwards;
+}
+.ig-tap__dot {
+  fill: var(--text);
+  fill-opacity: 0.85;
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.ig-tap__wave {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ig-wave 1.6s var(--ease-out) 450ms infinite both;
+}
+.ig-rise {
+  animation: ig-rise 450ms var(--ease-drawer) both;
+}
+.ig-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ig-pop 350ms var(--ease-out) both;
+}
+.ig-drop {
+  transform-box: fill-box;
+  transform-origin: top right;
+  animation: ig-pop 300ms var(--ease-out) both;
+}
+.ig-land {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ig-land 650ms var(--ease-spring) 150ms both;
+}
+.ig-sparkles path {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ig-twinkle 1.4s ease-in-out 700ms infinite both;
+}
+.ig-sparkles path:nth-child(2) {
+  animation-delay: 950ms;
+}
+.ig-sparkles path:nth-child(3) {
+  animation-delay: 1200ms;
+}
+
+/* Mon profil : questions fréquentes */
+.faq {
+  margin-top: var(--sp-6);
+}
+.faq__item {
+  border-top: 1px solid var(--line);
+}
+.faq__item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: var(--tap);
+  padding: var(--sp-3) 0;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.faq__item summary::-webkit-details-marker {
+  display: none;
+}
+.faq__item summary svg {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+.faq__item[open] summary svg {
+  transform: rotate(180deg);
+}
+.faq__answer {
+  padding-bottom: var(--sp-2);
+}
+.faq__answer p {
+  margin: 0 0 var(--sp-3);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+@keyframes ig-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes ig-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ig-swap {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes ig-show {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ig-ring {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 0.25;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes ig-wave {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes ig-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+@keyframes ig-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes ig-land {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes ig-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* Mouvements réduits : pas de glissement ni de pulsation, l'élément à toucher reste entouré. */
+@media (prefers-reduced-motion: reduce) {
+  .ig__sheet,
+  .ig-phone,
+  .ig-rise,
+  .ig-pop,
+  .ig-drop,
+  .ig-land {
+    animation: ig-fade 200ms ease both;
+  }
+  .ig-hl,
+  .ig-tap__wave,
+  .ig-sparkles path {
+    animation: none;
+  }
+  .ig-tap {
+    animation: none;
+    opacity: 1;
+  }
+}

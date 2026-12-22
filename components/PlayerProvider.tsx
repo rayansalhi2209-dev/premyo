@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Toast } from './ui';
-import { clearPlayer, emptyPlayer, loadPlayer, resolvePlayerId, resolveTheme, savePlayer, type PlayerData } from '@/lib/store';
+import { INSTALL_GUIDE_KEY, TRANSFER_PARAM, clearPlayer, decodeTransfer, emptyPlayer, loadPlayer, resolvePlayerId, resolveTheme, savePlayer, type PlayerData } from '@/lib/store';
 
 interface PlayerContextValue {
   /** false tant que les données du navigateur ne sont pas chargées (rendu serveur / 1re peinture) */
@@ -27,6 +27,25 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // Lecture du stockage local uniquement côté navigateur, après le montage.
   useEffect(() => {
     const id = resolvePlayerId();
+    // Premier lancement depuis l'écran d'accueil (iPhone) : on reprend les données transmises par le lien.
+    const url = new URL(window.location.href);
+    const transfer = url.searchParams.get(TRANSFER_PARAM);
+    if (transfer) {
+      const imported = decodeTransfer(transfer);
+      if (imported && !loadPlayer(id).profile) savePlayer(id, { ...loadPlayer(id), ...imported });
+      // On arrive dans l'app installée : inutile de remontrer le tuto.
+      try {
+        localStorage.setItem(INSTALL_GUIDE_KEY, '1');
+      } catch {
+        /* stockage indisponible */
+      }
+      url.searchParams.delete(TRANSFER_PARAM);
+      try {
+        window.history.replaceState(null, '', url.toString());
+      } catch {
+        /* adresse non modifiable */
+      }
+    }
     setPlayerId(id);
     setData(loadPlayer(id));
     setReady(true);

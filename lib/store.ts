@@ -109,6 +109,33 @@ export function resolvePlayerId(): string {
   return id;
 }
 
+/**
+ * Transfert vers l'app de l'écran d'accueil. Sur iPhone, l'app ajoutée à l'écran d'accueil a son propre
+ * stockage, séparé de Safari : pendant le tuto, les données du joueur voyagent dans le lien (?imp=…),
+ * puis l'app installée les reprend au premier lancement et retire le paramètre.
+ */
+export const TRANSFER_PARAM = 'imp';
+/** Le tuto « écran d'accueil » a déjà été montré sur cet appareil. */
+export const INSTALL_GUIDE_KEY = 'premyo:install-guide';
+
+export function encodeTransfer(data: PlayerData): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  let bin = '';
+  bytes.forEach((b) => (bin += String.fromCharCode(b)));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export function decodeTransfer(value: string): Partial<PlayerData> | null {
+  try {
+    const bin = atob(value.replace(/-/g, '+').replace(/_/g, '/'));
+    const json = new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+    const parsed = JSON.parse(json) as Partial<PlayerData>;
+    return parsed && typeof parsed === 'object' && parsed.profile ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 export function playerLink(id: string): string {
   const url = new URL('/', window.location.origin);
   url.searchParams.set('j', id);

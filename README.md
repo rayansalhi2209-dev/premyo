@@ -11,6 +11,8 @@
 
 Barre d’onglets en bas : Journal, Planning (entraînements et matchs), bouton central pour lancer la séance du jour, Matériel (disponibilités), Profil ; Réglages via l’engrenage — chaque écran a un bouton **Enregistrer**.
 
+**Tuto « écran d’accueil »** (`components/InstallGuide.tsx`) : au tout premier lancement sur téléphone, une feuille en 4 étapes illustrées montre comment ajouter PREMYO à l’écran d’accueil (onglets iPhone / Android choisis selon l’appareil, astuce selon le navigateur, bouton « Installer en une touche » quand Chrome le permet). On le retrouve dans *Mon profil* → Questions fréquentes. Sur iPhone, l’app de l’écran d’accueil a son propre stockage : pendant le tuto, les données du joueur passent dans le lien (`?imp=`) et l’app installée les reprend à son premier lancement.
+
 ## Règles métier
 
 - **Semaine type** (`lib/program.ts`, `weekPlan`) : 6 séances + 1 repos. Jour de match → *Activation*, lendemain → *Récupération post-match*, surlendemain → repos (ou premier jour suivant sans entraînement), jours d'entraînement → *Prévention* (ischios/adducteurs puis chevilles/genoux en alternance), autres jours → *Mobilité* / *Gainage*.
