@@ -1,4 +1,4 @@
-import { LOGO_BOWL, LOGO_STEM } from '@/lib/logo';
+import { LOGO_BOWL, LOGO_INK, LOGO_STEM } from '@/lib/logo';
 
 /**
  * Animation d'ouverture : rendue côté serveur pour être visible dès la première image,
@@ -12,8 +12,8 @@ export function Splash() {
         <svg className="splash__mark" width="96" height="96" viewBox="0 0 1254 1254">
           <rect width="1254" height="1254" rx="280" fill="#000" />
           <rect x="6" y="6" width="1242" height="1242" rx="274" fill="none" stroke="#fff" strokeOpacity="0.14" strokeWidth="12" />
-          <path className="splash__bowl" d={LOGO_BOWL} fill="#fff" />
-          <path className="splash__stem" d={LOGO_STEM} fill="#fff" />
+          <path className="splash__bowl" d={LOGO_BOWL} fill={LOGO_INK} />
+          <path className="splash__stem" d={LOGO_STEM} fill={LOGO_INK} />
         </svg>
         <span className="splash__word">PREMYO</span>
       </div>

@@ -23,7 +23,7 @@ Le design fonctionne si :
 ## Identité à conserver
 
 - **Terrain de nuit**, jaune fluo, titres façon maillot, cartons, logo, démonstrations animées, thèmes sombre et clair. Réutiliser les couleurs, styles et composants existants (tokens de `app/globals.css`).
-- **Logo** : « P » italique blanc sur carré noir (`logo.jpeg`, redessiné en vectoriel dans `lib/logo.ts`). Partout le même : symbole de l'app, animation d'ouverture, icônes d'écran d'accueil et favicon, tuto. Le mot « PREMYO » (Y en fluo) reste le logotype texte.
+- **Logo** : « P » italique jaune fluo (#d4ff3f) sur carré noir (`logo.jpeg`, redessiné en vectoriel dans `lib/logo.ts`). Partout le même : symbole de l'app, animation d'ouverture, icônes d'écran d'accueil et favicon, tuto. Le mot « PREMYO » (Y en fluo) reste le logotype texte.
 - **Jaune fluo** : réservé aux actions, à la sélection et aux réussites. Dans le thème clair, garder les équivalents actuels.
 - **Carton rouge** : séance manquée. **Carton jaune** : variante d'exercice. Aucun autre usage.
 - **L'athlète gris aux muscles rouges** est le personnage de l'app : écrans vides, félicitations, aide.

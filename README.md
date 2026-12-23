@@ -40,7 +40,7 @@ Voir [`docs/ETUDE-PROJET.md`](docs/ETUDE-PROJET.md) : audit, compétences mobili
 
 ## Identité visuelle « Terrain de nuit » × journal
 
-**Logo** : « P » italique blanc sur carré noir, fourni dans `logo.jpeg` et redessiné en vectoriel (`lib/logo.ts`, deux tracés : boucle et jambage). Utilisé par `LogoMark`, l'animation d'ouverture, le tuto et `app/icon.svg`. Les PNG (`public/icons/*`, `app/apple-icon.png`) sont générés depuis ce tracé ; l'icône « maskable » Android réduit le P à 80 % pour rester dans la zone sûre. **Écran de démarrage** de l'app installée : sur iPhone, une image par taille d'écran (`public/splash/`, déclarées dans `app/layout.tsx`) qui reprend l'animation d'ouverture (logo + PREMYO sur fond #080c0a) ; sur Android, construit depuis l'icône et la couleur de fond du manifeste.
+**Logo** : « P » italique jaune fluo (#d4ff3f) sur carré noir, fourni dans `logo.jpeg` et redessiné en vectoriel (`lib/logo.ts`, deux tracés : boucle et jambage). Utilisé par `LogoMark`, l'animation d'ouverture, le tuto et `app/icon.svg`. Les PNG (`public/icons/*`, `app/apple-icon.png`) sont générés depuis ce tracé ; l'icône « maskable » Android réduit le P à 80 % pour rester dans la zone sûre. **Écran de démarrage** de l'app installée : sur iPhone, une image par taille d'écran (`public/splash/`, déclarées dans `app/layout.tsx`) qui reprend l'animation d'ouverture (logo + PREMYO sur fond #080c0a) ; sur Android, construit depuis l'icône et la couleur de fond du manifeste.
 
 Tokens dans `app/globals.css` (aucune couleur en dur dans les composants) :
 
