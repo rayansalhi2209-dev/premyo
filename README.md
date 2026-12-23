@@ -40,6 +40,8 @@ Voir [`docs/ETUDE-PROJET.md`](docs/ETUDE-PROJET.md) : audit, compétences mobili
 
 ## Identité visuelle « Terrain de nuit » × journal
 
+**Logo** : « P » italique blanc sur carré noir, fourni dans `logo.jpeg` et redessiné en vectoriel (`lib/logo.ts`, deux tracés : boucle et jambage). Utilisé par `LogoMark`, l'animation d'ouverture, le tuto et `app/icon.svg`. Les PNG (`public/icons/*`, `app/apple-icon.png`) sont générés depuis ce tracé ; l'icône « maskable » Android réduit le P à 80 % pour rester dans la zone sûre.
+
 Tokens dans `app/globals.css` (aucune couleur en dur dans les composants) :
 
 - **Style** : ambiance sport — pelouse sous les projecteurs (fond noir-vert, halo, bandes de tonte), lignes à la craie, chasuble jaune fluo pour l’action. Le sombre est le thème par défaut ; *Réglages* → Thème propose aussi Clair (craie sur papier, boutons encre au texte fluo) et Automatique.

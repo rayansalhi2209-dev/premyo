@@ -2620,16 +2620,19 @@ button {
   box-shadow: var(--shadow-action);
   animation: splash-in 500ms var(--ease-out) both;
 }
-.splash__p {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: splash-draw 800ms var(--ease-out) 300ms forwards;
-}
-.splash__dot {
-  transform-box: fill-box;
-  transform-origin: center;
+/* Le P se forme : la boucle arrive de la droite, le jambage d'en bas, dans le sens de l'italique */
+.splash__bowl,
+.splash__stem {
   opacity: 0;
-  animation: splash-dot 400ms var(--ease-spring) 1000ms forwards;
+  animation: splash-piece 650ms var(--ease-out) forwards;
+}
+.splash__bowl {
+  --from: translate(90px, 0);
+  animation-delay: 300ms;
+}
+.splash__stem {
+  --from: translate(-40px, 160px);
+  animation-delay: 480ms;
 }
 .splash__word {
   font-size: var(--fs-sm);
@@ -2644,19 +2647,14 @@ button {
     transform: scale(0.9);
   }
 }
-@keyframes splash-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes splash-dot {
+@keyframes splash-piece {
   from {
     opacity: 0;
-    transform: scale(0.5);
+    transform: var(--from);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: none;
   }
 }
 @keyframes splash-fade {
@@ -2681,10 +2679,8 @@ button {
   .splash {
     animation: splash-out 300ms ease 1000ms forwards !important;
   }
-  .splash__p {
-    stroke-dashoffset: 0;
-  }
-  .splash__dot {
+  .splash__bowl,
+  .splash__stem {
     opacity: 1;
   }
 }
@@ -3005,8 +3001,8 @@ button {
    Tuto « PREMYO sur l'écran d'accueil » : feuille du bas en 4 étapes illustrées
    ===================================================================== */
 :root {
-  --logo-bg: #d4ff3f;
-  --logo-ink: #0a0f0c;
+  --logo-bg: #000;
+  --logo-ink: #fff;
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 .ig {
@@ -3280,7 +3276,7 @@ button {
   fill: var(--logo-bg);
 }
 .ig-premyo__p {
-  stroke: var(--logo-ink);
+  fill: var(--logo-ink);
 }
 .ig-premyo__dot {
   fill: var(--logo-ink);

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './ui';
+import { LOGO_BOWL, LOGO_STEM } from '@/lib/logo';
 import { usePlayer } from './PlayerProvider';
 import { detectDevice, isStandalone, type Browser, type Platform } from '@/lib/device';
 import { INSTALL_GUIDE_KEY, TRANSFER_PARAM, encodeTransfer } from '@/lib/store';
@@ -134,21 +135,22 @@ function InstallGuide({ prompt, installed, onClose }: { prompt: InstallPromptEve
     if (d && !d.open) d.showModal();
   }, []);
 
-  // Le retour du téléphone ferme la feuille au lieu de quitter la page.
+  // Le retour du téléphone ferme la feuille au lieu de quitter la page :
+  // une entrée d'historique est ajoutée à l'ouverture (une seule fois, même si React monte deux fois)…
   useEffect(() => {
-    window.history.pushState({ ...window.history.state, premyoSheet: true }, '');
-    let popped = false;
+    if (!window.history.state?.premyoSheet) window.history.pushState({ ...window.history.state, premyoSheet: true }, '');
     const onPop = () => {
       if (window.history.state?.premyoSheet) return;
-      popped = true;
       ref.current?.close();
     };
     window.addEventListener('popstate', onPop);
-    return () => {
-      window.removeEventListener('popstate', onPop);
-      if (!popped && window.history.state?.premyoSheet) window.history.back();
-    };
+    return () => window.removeEventListener('popstate', onPop);
   }, []);
+  // … et retirée quand le joueur ferme la feuille lui-même (croix, voile, « C'est fait »).
+  const handleClose = () => {
+    if (window.history.state?.premyoSheet) window.history.back();
+    onClose();
+  };
 
   const go = (n: number) => setI(Math.max(0, Math.min(steps.length - 1, n)));
   const pickOs = (o: Os) => {
@@ -159,7 +161,7 @@ function InstallGuide({ prompt, installed, onClose }: { prompt: InstallPromptEve
     if (!prompt) return;
     await prompt.prompt();
     const { outcome } = await prompt.userChoice;
-    if (outcome === 'accepted') onClose();
+    if (outcome === 'accepted') ref.current?.close();
   };
 
   return (
@@ -167,7 +169,7 @@ function InstallGuide({ prompt, installed, onClose }: { prompt: InstallPromptEve
       ref={ref}
       className="ig"
       aria-labelledby="ig-title"
-      onClose={onClose}
+      onClose={handleClose}
       onClick={(e) => {
         // Toucher le voile autour de la feuille la ferme.
         if (e.target === e.currentTarget) ref.current?.close();
@@ -272,12 +274,12 @@ function Lines({ y = 58 }: { y?: number }) {
 }
 
 function AppIcon({ x, y, s = 30 }: { x: number; y: number; s?: number }) {
-  const k = s / 64;
+  const k = s / 1254;
   return (
     <g transform={`translate(${x} ${y}) scale(${k})`}>
-      <rect width="64" height="64" rx="15" className="ig-premyo" />
-      <path d="M22 48V16h12a10 10 0 0 1 0 20h-8" fill="none" className="ig-premyo__p" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="44" cy="45" r="4.5" className="ig-premyo__dot" />
+      <rect width="1254" height="1254" rx="290" className="ig-premyo" />
+      <path d={LOGO_BOWL} className="ig-premyo__p" />
+      <path d={LOGO_STEM} className="ig-premyo__p" />
     </g>
   );
 }

@@ -1,20 +1,16 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { LOGO_BOWL, LOGO_STEM } from '@/lib/logo';
 
-/** Symbole PREMYO : un « P » dont la boucle devient un arc de récupération, avec un point (le ballon). */
+/** Symbole PREMYO : « P » italique blanc sur carré noir (tracé dans lib/logo.ts). */
 export function LogoMark({ size = 40, className }: { size?: number; className?: string }) {
   return (
-    <svg className={className} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <defs>
-        <linearGradient id="lm-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#e6ff8a" />
-          <stop offset="1" stopColor="#c2ef2a" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="16" fill="url(#lm-g)" />
-      <path d="M22 48V16h12a10 10 0 0 1 0 20h-8" fill="none" stroke="#0a0f0c" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="44" cy="45" r="4.5" fill="#0a0f0c" />
+    <svg className={className} width={size} height={size} viewBox="0 0 1254 1254" aria-hidden="true">
+      <rect width="1254" height="1254" rx="280" fill="#000" />
+      <rect x="6" y="6" width="1242" height="1242" rx="274" fill="none" stroke="#fff" strokeOpacity="0.14" strokeWidth="12" />
+      <path d={LOGO_BOWL} fill="#fff" />
+      <path d={LOGO_STEM} fill="#fff" />
     </svg>
   );
 }
