@@ -134,6 +134,22 @@ function InstallGuide({ prompt, installed, onClose }: { prompt: InstallPromptEve
     if (d && !d.open) d.showModal();
   }, []);
 
+  // Le retour du téléphone ferme la feuille au lieu de quitter la page.
+  useEffect(() => {
+    window.history.pushState({ ...window.history.state, premyoSheet: true }, '');
+    let popped = false;
+    const onPop = () => {
+      if (window.history.state?.premyoSheet) return;
+      popped = true;
+      ref.current?.close();
+    };
+    window.addEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      if (!popped && window.history.state?.premyoSheet) window.history.back();
+    };
+  }, []);
+
   const go = (n: number) => setI(Math.max(0, Math.min(steps.length - 1, n)));
   const pickOs = (o: Os) => {
     setOs(o);

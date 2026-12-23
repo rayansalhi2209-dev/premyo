@@ -6,6 +6,7 @@ import { usePlayer } from './PlayerProvider';
 import { weekPlan } from '@/lib/program';
 import { program45 } from '@/lib/program45';
 import {
+  AVAILABLE_DURATION,
   DAYS,
   DURATIONS,
   EQUIPMENT,
@@ -287,7 +288,9 @@ function WeekPreview({ training, match }: { training: Day[]; match: Day }) {
 
 // ---------------- Page 3 : disponibilités & matériel ----------------
 export function AvailabilityForm({ initial, mode, onSubmit }: FormProps<Availability>) {
-  const [duration, setDuration] = useState<Duration | 0>(initial?.duration ?? 0);
+  // 15 et 30 min ne sont pas encore disponibles : 45 min est choisi d'office, y compris pour ceux qui avaient 15 ou 30.
+  const [duration, setDuration] = useState<Duration | 0>(AVAILABLE_DURATION);
+  const hadSoon = initial?.duration && initial.duration !== AVAILABLE_DURATION ? initial.duration : null;
   const [equipment, setEquipment] = useState<EquipmentId[]>(initial?.equipment ?? []);
   const [none, setNone] = useState<boolean>(initial?.noEquipment ?? false);
   const [errors, setErrors] = useState<{ duration?: string; equipment?: string }>({});
@@ -308,7 +311,12 @@ export function AvailabilityForm({ initial, mode, onSubmit }: FormProps<Availabi
     >
       <section className="card">
         <h2 className="card__title">Mes disponibilités</h2>
-        <Field label="Temps par séance" error={errors.duration} htmlFor="duration">
+        <Field
+          label="Temps par séance"
+          error={errors.duration}
+          htmlFor="duration"
+          hint={hadSoon ? `Les séances de ${hadSoon} min arrivent bientôt : enregistre pour passer à 45 min en attendant.` : 'Les séances de 15 et 30 min arrivent bientôt.'}
+        >
           <ChipGroup
             name="Temps par séance"
             options={DURATIONS}

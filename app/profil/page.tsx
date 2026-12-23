@@ -5,9 +5,10 @@ import { ProfileForm } from '@/components/Forms';
 import { useInstallGuide } from '@/components/InstallGuide';
 import { usePlayer } from '@/components/PlayerProvider';
 import { Icon } from '@/components/ui';
+import Link from 'next/link';
 
 export default function ProfilPage() {
-  const { data, update, notify } = usePlayer();
+  const { data, update, notify, href } = usePlayer();
   const guide = useInstallGuide();
   return (
     <AppShell title="Mon profil joueur">
@@ -19,6 +20,17 @@ export default function ProfilPage() {
           notify('Modifications enregistrées');
         }}
       />
+
+      <Link href={href('/disponibilites')} className="card linkrow">
+        <span className="linkrow__icon" aria-hidden="true">
+          <Icon name="bag" size={20} />
+        </span>
+        <span className="linkrow__text">
+          <strong>Mes disponibilités et mon matériel</strong>
+          <span>Durée des séances, élastique, rouleau…</span>
+        </span>
+        <Icon name="chevR" size={18} />
+      </Link>
 
       <section className="card faq" aria-labelledby="faq-title">
         <h2 className="card__title" id="faq-title">

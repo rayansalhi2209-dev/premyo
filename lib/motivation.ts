@@ -1,8 +1,8 @@
 // Couche motivation : série, record, paliers et messages d'encouragement.
 // Règle de série identique à currentStreak : les jours de repos ne la cassent pas,
-// la séance du jour pas encore faite non plus.
-import { currentStreak, sessionForDate } from './program';
-import { addDays, toISO, type PlayerData } from './store';
+// la séance du jour pas encore faite non plus, et une séance manquée par semaine (joker) non plus.
+import { currentStreak, jokerAvailable, sessionForDate } from './program';
+import { addDays, startOfWeek, toISO, type PlayerData } from './store';
 
 /** Paliers de série fêtés (comme des « trophées »). */
 export const MILESTONES = [3, 7, 14, 30, 50, 100, 200, 365] as const;
@@ -15,13 +15,16 @@ export function bestStreak(data: PlayerData, today = new Date()): number {
   const todayIso = toISO(today);
   let run = 0;
   let best = 0;
+  const jokers = new Set<string>();
   for (let d = new Date(first + 'T12:00:00'); toISO(d) <= todayIso; d = addDays(d, 1)) {
     const iso = toISO(d);
     if (done.has(iso)) {
       run++;
       best = Math.max(best, run);
     } else if (sessionForDate(data, d) && iso !== todayIso) {
-      run = 0;
+      const week = toISO(startOfWeek(d));
+      if (jokers.has(week)) run = 0;
+      else jokers.add(week);
     }
   }
   return Math.max(best, currentStreak(data, today));
@@ -38,6 +41,8 @@ export interface StreakInfo {
   doneToday: boolean;
   plannedToday: boolean;
   next: number | null;
+  /** joker de la semaine encore disponible */
+  joker: boolean;
 }
 
 export function streakInfo(data: PlayerData, today = new Date()): StreakInfo {
@@ -48,6 +53,7 @@ export function streakInfo(data: PlayerData, today = new Date()): StreakInfo {
     doneToday: data.completed.includes(toISO(today)),
     plannedToday: !!sessionForDate(data, today),
     next: nextMilestone(streak),
+    joker: jokerAvailable(data, today),
   };
 }
 
@@ -78,9 +84,12 @@ export function celebration(streak: number, best: number, previousBest: number):
   };
 }
 
-/** Phrase d'action sous la note de récupération (feu vert / orange / rouge). Jamais de reproche. */
-export function recoveryAdvice(level: 'good' | 'warn' | 'bad'): string {
-  if (level === 'good') return 'Tu es prêt. Garde le rythme.';
-  if (level === 'warn') return 'Fais ta séance aujourd’hui pour remonter.';
-  return 'Ton corps a besoin de toi : une courte séance aujourd’hui.';
+/**
+ * Phrase sous l'anneau de régularité (séances faites ou manquées cette semaine).
+ * Elle parle de régularité, jamais de forme physique, et ne fait jamais de reproche.
+ */
+export function regularityAdvice(level: 'good' | 'warn' | 'bad', joker: boolean): string {
+  if (level === 'good') return joker ? 'Semaine régulière. Continue comme ça.' : 'Joker utilisé cette semaine, ta série tient.';
+  if (level === 'warn') return 'Une séance aujourd’hui et tu repars.';
+  return 'Chaque séance compte : reprends aujourd’hui, sans pression.';
 }

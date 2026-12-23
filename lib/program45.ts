@@ -51,6 +51,15 @@ const POSTE: Record<string, string> = {
 };
 
 /**
+ * Versions que le préparateur n'a pas (encore) fournies : on prend celle du poste le plus proche.
+ * Milieu sans matériel → défenseur pour le milieu défensif, attaquant pour le milieu offensif.
+ * À retirer quand le fichier « Milieu / Sans matériel » est ajouté.
+ */
+const MISSING: Record<string, Record<string, string>> = {
+  'milieu/none': { 'Milieu défensif': 'defenseur', 'Milieu offensif': 'attaquant' },
+};
+
+/**
  * Combinaison de matériel la plus proche parmi les 9 prévues :
  * haltères prioritaires sur l'élastique ; vélo et rouleau s'ajoutent s'ils sont là ;
  * sans haltères ni élastique, c'est la version sans matériel (marche, auto-massage).
@@ -68,8 +77,12 @@ export function comboFor(data: PlayerData): string {
  */
 export function program45(data: PlayerData): Session45[] | null {
   if (data.availability?.duration !== 45) return null;
-  const poste = POSTE[data.profile?.position ?? ''];
-  const ids = poste ? DATA.index[poste]?.[comboFor(data)] : undefined;
+  const position = data.profile?.position ?? '';
+  const poste = POSTE[position];
+  const combo = comboFor(data);
+  // Version absente des fichiers du préparateur (ex. milieu sans matériel) : celle d'un poste proche.
+  const fallback = MISSING[`${poste}/${combo}`]?.[position];
+  const ids = poste ? (DATA.index[poste]?.[combo] ?? (fallback ? DATA.index[fallback]?.[combo] : undefined)) : undefined;
   return ids ? ids.map((i) => DATA.sessions[i]) : null;
 }
 

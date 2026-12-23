@@ -17,11 +17,14 @@ export const POSITIONS = [
   'Avant-centre',
 ] as const;
 
+/** 15 et 30 min : pas encore disponibles (« Bientôt »), seul le programme 45 min est ouvert. */
 export const DURATIONS = [
-  { id: 15, label: '15 min' },
-  { id: 30, label: '30 min' },
+  { id: 15, label: '15 min', soon: true },
+  { id: 30, label: '30 min', soon: true },
   { id: 45, label: '45 min et plus' },
 ] as const;
+/** Durée réellement proposée aujourd'hui. */
+export const AVAILABLE_DURATION = 45;
 export type Duration = 15 | 30 | 45;
 
 export const EQUIPMENT = [
@@ -72,9 +75,20 @@ export interface PlayerData {
   completed: string[];
   /** ressenti après la séance (1 = très dur … 5 = très facile), par date ISO */
   feedback: Record<string, number>;
+  /** état du jour rempli par le joueur (fatigue, douleurs, sommeil), par date ISO */
+  dayCheck: Record<string, DayCheck>;
   /** l'écran de bienvenue a été passé */
   introSeen: boolean;
   createdAt: string;
+}
+
+/** État du jour : 1 = très bas … 5 = très bon pour le sommeil ; 1 = aucune … 5 = épuisé pour la fatigue. */
+export interface DayCheck {
+  fatigue: number;
+  sleep: number;
+  pain: 'none' | 'light' | 'strong';
+  /** zone de la douleur, en clair (« genou droit ») */
+  zone?: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = { v: 2, theme: 'dark', restSeconds: 15, sound: true, vibration: true };
@@ -136,6 +150,41 @@ export function decodeTransfer(value: string): Partial<PlayerData> | null {
   }
 }
 
+// ---------- Séance en cours (barre « Reprendre ») ----------
+/** Où le joueur en était quand il a quitté sa séance : valable le jour même seulement. */
+export interface SessionProgress {
+  tplId: string;
+  name: string;
+  date: string;
+  step: number;
+  left: number;
+  elapsed: number;
+  /** durée prévue de la séance, en secondes */
+  total: number;
+}
+const PROGRESS_PREFIX = 'premyo:progress:';
+
+export function saveProgress(playerId: string, p: SessionProgress) {
+  safeSet(PROGRESS_PREFIX + playerId, JSON.stringify(p));
+}
+
+export function loadProgress(playerId: string): SessionProgress | null {
+  try {
+    const p = JSON.parse(safeGet(PROGRESS_PREFIX + playerId) ?? 'null') as SessionProgress | null;
+    return p && p.date === toISO(new Date()) ? p : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearProgress(playerId: string) {
+  try {
+    localStorage.removeItem(PROGRESS_PREFIX + playerId);
+  } catch {
+    /* stockage indisponible */
+  }
+}
+
 export function playerLink(id: string): string {
   const url = new URL('/', window.location.origin);
   url.searchParams.set('j', id);
@@ -165,6 +214,7 @@ export function emptyPlayer(): PlayerData {
     settings: { ...DEFAULT_SETTINGS },
     completed: [],
     feedback: {},
+    dayCheck: {},
     introSeen: false,
     createdAt: new Date().toISOString(),
   };
@@ -181,6 +231,7 @@ export function loadPlayer(id: string): PlayerData {
       ...parsed,
       introSeen: parsed.introSeen ?? Boolean(parsed.profile),
       feedback: parsed.feedback ?? {},
+      dayCheck: parsed.dayCheck ?? {},
       settings: migrateSettings(parsed.settings),
     };
   } catch {
@@ -205,6 +256,7 @@ export function savePlayer(id: string, data: PlayerData) {
 export function clearPlayer(id: string) {
   try {
     localStorage.removeItem(KEY_PREFIX + id);
+    localStorage.removeItem(PROGRESS_PREFIX + id);
   } catch {
     /* rien */
   }

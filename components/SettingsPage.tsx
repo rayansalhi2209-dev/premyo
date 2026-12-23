@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ChipGroup, Field, Icon } from './ui';
+import { useInstallGuide } from './InstallGuide';
 import type { Settings } from '@/lib/store';
 
 export function SettingsPage({
@@ -18,7 +19,12 @@ export function SettingsPage({
   const [s, setS] = useState<Settings>(initial);
   const [copied, setCopied] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
-  const install = useInstall();
+  const guide = useInstallGuide();
+  // Enregistrement automatique à chaque changement, confirmé discrètement (pas de bouton « Enregistrer »).
+  const change = (next: Settings) => {
+    setS(next);
+    onSave(next);
+  };
 
   const copy = async () => {
     try {
@@ -31,13 +37,7 @@ export function SettingsPage({
   };
 
   return (
-    <form
-      className="form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        onSave(s);
-      }}
-    >
+    <div className="form">
       <section className="card">
         <h2 className="card__title">Affichage</h2>
         <Field label="Thème" htmlFor="theme">
@@ -49,7 +49,7 @@ export function SettingsPage({
               { id: 'system', label: 'Automatique' },
             ]}
             value={[s.theme]}
-            onChange={(n) => setS({ ...s, theme: n[0] as Settings['theme'] })}
+            onChange={(n) => change({ ...s, theme: n[0] as Settings['theme'] })}
             columns={3}
           />
         </Field>
@@ -67,16 +67,16 @@ export function SettingsPage({
               { id: 30, label: '30 s' },
             ]}
             value={[s.restSeconds]}
-            onChange={(n) => setS({ ...s, restSeconds: Number(n[0]) })}
+            onChange={(n) => change({ ...s, restSeconds: Number(n[0]) })}
             columns={4}
           />
         </Field>
         <label className="switch">
           <span>
-            <strong>Signal sonore</strong>
-            <small>Un bip à la fin de chaque exercice</small>
+            <strong>Sons</strong>
+            <small>Coup de sifflet au début et à la fin de la séance, bip à chaque exercice</small>
           </span>
-          <input type="checkbox" role="switch" checked={s.sound} onChange={(e) => setS({ ...s, sound: e.target.checked })} />
+          <input type="checkbox" role="switch" checked={s.sound} onChange={(e) => change({ ...s, sound: e.target.checked })} />
           <i aria-hidden="true" />
         </label>
         <label className="switch">
@@ -84,31 +84,20 @@ export function SettingsPage({
             <strong>Vibration</strong>
             <small>Sur les téléphones compatibles</small>
           </span>
-          <input type="checkbox" role="switch" checked={s.vibration} onChange={(e) => setS({ ...s, vibration: e.target.checked })} />
+          <input type="checkbox" role="switch" checked={s.vibration} onChange={(e) => change({ ...s, vibration: e.target.checked })} />
           <i aria-hidden="true" />
         </label>
       </section>
 
-      {install.state !== 'installed' && (
-        <section className="card card--install">
-          <h2 className="card__title">Installer PREMYO</h2>
-          <p className="muted small">Ajoute PREMYO sur ton écran d'accueil : il s'ouvre en plein écran, comme une vraie app.</p>
-          {install.state === 'prompt' ? (
-            <button type="button" className="btn btn--ghost btn--block" onClick={install.run}>
-              Ajouter à l'écran d'accueil
-            </button>
-          ) : (
-            <ol className="howto">
-              <li>
-                Sur iPhone, touche <strong>Partager</strong> en bas de Safari.
-              </li>
-              <li>
-                Choisis <strong>Sur l'écran d'accueil</strong>, puis <strong>Ajouter</strong>.
-              </li>
-            </ol>
-          )}
-        </section>
-      )}
+      <section className="card">
+        <h2 className="card__title">Écran d’accueil</h2>
+        <p className="muted small">
+          {guide.installed ? 'PREMYO est déjà sur ton écran d’accueil.' : 'Ajoute PREMYO sur ton écran d’accueil : il s’ouvre en plein écran, comme une vraie app.'}
+        </p>
+        <button type="button" className="btn btn--ghost btn--block" onClick={guide.open}>
+          Voir le tuto
+        </button>
+      </section>
 
       <section className="card">
         <h2 className="card__title">Mon lien personnel</h2>
@@ -122,12 +111,6 @@ export function SettingsPage({
           </button>
         </div>
       </section>
-
-      <div className="form__actions">
-        <button type="submit" className="btn btn--primary btn--block">
-          Enregistrer
-        </button>
-      </div>
 
       <section className="card card--danger">
         <h2 className="card__title">Réinitialiser mes données</h2>
@@ -152,34 +135,6 @@ export function SettingsPage({
           </div>
         )}
       </section>
-    </form>
+    </div>
   );
-}
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-}
-
-/** Proposition d'installation (Android / Chrome) ou consignes manuelles (iPhone). */
-function useInstall() {
-  const [evt, setEvt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [installed, setInstalled] = useState(false);
-  useEffect(() => {
-    setInstalled(window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
-    const onPrompt = (e: Event) => {
-      e.preventDefault();
-      setEvt(e as BeforeInstallPromptEvent);
-    };
-    const onInstalled = () => setInstalled(true);
-    window.addEventListener('beforeinstallprompt', onPrompt);
-    window.addEventListener('appinstalled', onInstalled);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt);
-      window.removeEventListener('appinstalled', onInstalled);
-    };
-  }, []);
-  return {
-    state: installed ? ('installed' as const) : evt ? ('prompt' as const) : ('manual' as const),
-    run: () => evt?.prompt().finally(() => setEvt(null)),
-  };
 }

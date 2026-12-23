@@ -2,6 +2,7 @@
 
 import { AvailabilityForm, ProfileForm, ScheduleForm } from './Forms';
 import { usePlayer } from './PlayerProvider';
+import { TeamStrip } from './Team';
 import { Icon, Logo, LogoMark, StepIndicator, type IconName } from './ui';
 
 const PROMISES: { icon: IconName; title: string; text: string }[] = [
@@ -51,6 +52,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
           </li>
         ))}
       </ul>
+      <TeamStrip />
       <button type="button" className="btn btn--primary btn--block btn--lg" onClick={onStart}>
         Créer mon profil
       </button>

@@ -416,6 +416,8 @@ export function dayState(data: PlayerData, date: Date, today = new Date()): DayS
  */
 export function currentStreak(data: PlayerData, today = new Date()): number {
   const done = new Set(data.completed);
+  // Joker : une séance manquée par semaine (lundi → dimanche) ne casse pas la série.
+  const jokers = new Set<string>();
   let streak = 0;
   for (let i = 0; i < 400; i++) {
     const d = addDays(today, -i);
@@ -424,9 +426,20 @@ export function currentStreak(data: PlayerData, today = new Date()): number {
     if (done.has(iso)) streak++;
     else if (!planned) continue;
     else if (i === 0) continue;
-    else break;
+    else {
+      const week = toISO(startOfWeek(d));
+      if (jokers.has(week)) break;
+      jokers.add(week);
+    }
   }
   return streak;
+}
+
+/** Le joker de la semaine est-il encore disponible (aucune séance manquée depuis lundi) ? */
+export function jokerAvailable(data: PlayerData, today = new Date()): boolean {
+  const start = startOfWeek(today);
+  for (let i = 0; i < dayIndex(today); i++) if (dayState(data, addDays(start, i), today) === 'missed') return false;
+  return true;
 }
 
 /**

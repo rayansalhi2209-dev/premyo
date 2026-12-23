@@ -6,10 +6,16 @@
 
 1. **Mon profil joueur** : nom, prénom, âge, niveau (L1 → D5, autres), club, poste. Erreur affichée sous chaque champ manquant.
 2. **Mes entraînements et mes matchs** : jours d'entraînement (plusieurs) + jour de match habituel.
-3. **Mes disponibilités et mon matériel** : 15 / 30 / 45 min et plus, matériel (élastique, rouleau, haltères, vélo d'appartement, aucun).
-4. **Accueil** : « Bonjour …, aujourd'hui ta récupération est de X/6 » (score à 6 segments, niveau en couleur + icône + libellé), frise de la semaine avec la séance du jour dépliée et son bouton *Commencer*, bloc « Ma semaine » avec l'historique du mois, totaux.
+3. **Mes disponibilités et mon matériel** : 45 min (15 et 30 min affichés « Bientôt », non sélectionnables), matériel (élastique, rouleau, haltères, vélo d'appartement, aucun).
+4. **Accueil** : frise de la semaine (ballon sur le jour de match, « Match samedi · dans N jours »), séance du jour, *État du jour* facultatif (fatigue, sommeil, douleurs ; enregistré, ne modifie pas la séance), anneau *Régularité* compact, « Ma semaine » avec le code J, historique du mois.
 
-Barre d’onglets en bas : Journal, Planning (entraînements et matchs), bouton central pour lancer la séance du jour, Matériel (disponibilités), Profil ; Réglages via l’engrenage — chaque écran a un bouton **Enregistrer**.
+Barre du bas avec libellés : Accueil, Planning, Séance (aperçu de la séance du jour : *Coup d'envoi* = 2e touche), Team (ou Matériel tant qu'il n'y a pas d'ambassadeur), Profil. Masquée seulement pendant la séance. Les Réglages s'enregistrent automatiquement (confirmation « Enregistré »).
+
+**Lecteur de séance** (`components/BlockSession.tsx`) : barre segmentée en haut (un segment par exercice), athlète en grand, et en bas, toujours visibles, minuteur ou bouton « Série terminée », *Précédent* / *Mi-temps* / *Suivant*. Exercices chronométrés : compte à rebours et passage automatique. *Précédent* recommence l'exercice si plus de 3 s se sont écoulées, sinon revient au précédent. Un coup de sifflet au coup d'envoi, trois à la fin (selon le réglage du son). La croix et le retour du téléphone demandent confirmation ; la progression est gardée le jour même (`premyo:progress:<id>`) et une barre **Reprendre** apparaît au-dessus des onglets.
+
+**Team PREMYO** (`lib/ambassadors.ts`, `components/Team.tsx`, route `/team`) : les ambassadeurs (joueurs pros) avec photo, club, poste, citation et séance préférée facultative. Bande à faire défiler sur l'écran Bienvenue et onglet *Team*. Pour en ajouter un : photo en portrait dans `public/team/`, puis une fiche dans `AMBASSADORS`. Tant que la liste est vide, rien n'apparaît en production ; en développement et sur les déploiements de test, des fiches « Exemple » sans vraie personne les remplacent. Plus tard : gestion depuis la page d'administration.
+
+**Noms d'exercices** : affichés en français par `lib/names.ts` (le programme d'origine n'est pas modifié). Liste à valider par le préparateur : `docs/NOMS-EXERCICES.md`.
 
 **Tuto « écran d’accueil »** (`components/InstallGuide.tsx`) : au tout premier lancement sur téléphone, une feuille en 4 étapes illustrées montre comment ajouter PREMYO à l’écran d’accueil (onglets iPhone / Android choisis selon l’appareil, astuce selon le navigateur, bouton « Installer en une touche » quand Chrome le permet). On le retrouve dans *Mon profil* → Questions fréquentes. Sur iPhone, l’app de l’écran d’accueil a son propre stockage : pendant le tuto, les données du joueur passent dans le lien (`?imp=`) et l’app installée les reprend à son premier lancement.
 
@@ -17,7 +23,7 @@ Barre d’onglets en bas : Journal, Planning (entraînements et matchs), bouton 
 
 - **Semaine type** (`lib/program.ts`, `weekPlan`) : 6 séances + 1 repos. Jour de match → *Activation*, lendemain → *Récupération post-match*, surlendemain → repos (ou premier jour suivant sans entraînement), jours d'entraînement → *Prévention* (ischios/adducteurs puis chevilles/genoux en alternance), autres jours → *Mobilité* / *Gainage*.
 - **Note de récupération** : 6/6 en début de semaine (lundi), −1 par séance prévue et non réalisée sur les jours passés (hors jours avant l'inscription). Affichée en gros chiffre + 6 segments + libellé, lisible sans la couleur.
-- **Série** : séances prévues réalisées d'affilée ; les jours de repos ne la cassent pas.
+- **Série** : séances prévues réalisées d'affilée ; les jours de repos ne la cassent pas, et un jour manqué par semaine (lundi → dimanche) est pardonné (joker, non cumulable).
 - **Ressenti** : après chaque séance, le joueur note la difficulté (1 à 5), enregistrée par jour.
 - **Format de séance** : 6 exercices pour 15 min, 8 au-delà ; le nombre de tours s'ajuste pour coller au temps choisi.
 - **Variantes** : chaque exercice qui demande du matériel a une variante sans matériel, utilisée automatiquement si le joueur ne l'a pas coché.
@@ -74,7 +80,8 @@ Les joueurs qui choisissent **45 min** reçoivent les séances écrites par le p
 
 - **Postes** : Piston → Latéral, Milieu défensif / offensif → Milieu, Avant-centre → Attaquant.
 - **Matériel** : 9 combinaisons prévues. Haltères prioritaires sur l'élastique, vélo et rouleau ajoutés s'ils sont cochés ; sans haltères ni élastique → version sans matériel.
-- **Repli** : si une version manque dans les fichiers (aujourd'hui : Milieu sans matériel), le joueur garde le programme standard.
+- **Version manquante** : le milieu sans matériel n'existe pas encore dans les fichiers ; en attendant, le milieu défensif reçoit la version du défenseur et le milieu offensif celle de l'attaquant (`MISSING` dans `lib/program45.ts`, à retirer quand le fichier arrive).
+- **Corrections de contenu** (`scripts/corrections-45.cjs`) : mention « avec élastique » sur les 3 exercices de la séance chaîne postérieure en version élastique, « Course légère » à la place de la marche rapide dans les échauffements sans vélo. Appliquées à chaque import ; `node scripts/apply-corrections-45.cjs` les applique au JSON actuel.
 - **Lecteur** (`components/BlockSession.tsx`) : la séance suit les blocs du préparateur. Blocs en texte (échauffement, mobilité…) avec minuteur de la durée du bloc et démonstrations des mouvements cités ; travail principal série par série, chronométré pour les efforts en secondes, validé par le joueur pour les répétitions, puis repos prévu.
 
 ### Mettre à jour les séances
@@ -94,11 +101,14 @@ Les fichiers dont le contenu ne correspond pas au matériel annoncé sont rempla
 | `/entrainements` | Mes entraînements et mes matchs |
 | `/disponibilites` | Mes disponibilités et mon matériel |
 | `/reglages` | Réglages |
+| `/team` | Team PREMYO (ambassadeurs) |
 | `/seance?s=<id>` | Séance guidée |
 
 - `app/` : routes, `layout.tsx` (polices, métadonnées, fournisseur de données) et `globals.css`
 - `components/` : `PlayerProvider` (données du joueur + lien `?j=`), `AppShell` (en-tête + barre d’onglets), formulaires, accueil, séance, réglages
 - `lib/` : `store.ts` (modèle de données, stockage), `program.ts` (séances, exercices, variantes, note de récupération)
+
+Avant toute modification d'interface : lire `docs/IDENTITE.md`.
 
 ## Développement
 

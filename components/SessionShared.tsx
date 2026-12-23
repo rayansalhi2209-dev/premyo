@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import { Icon } from './ui';
+import { ExerciseAnim } from './ExerciseAnim';
 import { currentStreak, dayState, type SessionTemplate } from '@/lib/program';
 import { bestStreak, celebration } from '@/lib/motivation';
 import { addDays, startOfWeek, toISO, type PlayerData } from '@/lib/store';
@@ -13,6 +14,8 @@ const WEEK_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 export interface SessionProps {
   data: PlayerData;
   tpl: SessionTemplate;
+  /** Arrivée depuis la barre « Reprendre » : reprendre directement la séance en cours. */
+  resume?: boolean;
   onExit: () => void;
   onComplete: () => void;
   onFeedback: (value: number) => void;
@@ -43,6 +46,45 @@ export function beep(enabled: boolean, freq = 880, ms = 160) {
     o.connect(g).connect(ctx.destination);
     o.start();
     o.stop(ctx.currentTime + ms / 1000);
+  } catch {
+    /* audio indisponible */
+  }
+}
+
+/**
+ * Coup de sifflet d'arbitre, généré par le code (aucun fichier son) : une note aiguë
+ * « roulée » par la bille du sifflet (modulation rapide du volume).
+ * 1 coup court au coup d'envoi, 3 au coup de sifflet final (le dernier plus long).
+ */
+export function whistle(enabled: boolean, count = 1) {
+  if (!enabled) return;
+  try {
+    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    audioCtx = audioCtx ?? new Ctx();
+    const ctx = audioCtx;
+    for (let i = 0; i < count; i++) {
+      const t0 = ctx.currentTime + 0.05 + i * 0.42;
+      const len = count > 1 && i === count - 1 ? 0.85 : 0.28;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      const lfo = ctx.createOscillator();
+      const depth = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(2750, t0);
+      o.frequency.linearRampToValueAtTime(2900, t0 + 0.06);
+      lfo.frequency.value = 32;
+      depth.gain.value = 0.05;
+      lfo.connect(depth).connect(g.gain);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02);
+      g.gain.setValueAtTime(0.12, t0 + len - 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+      o.connect(g).connect(ctx.destination);
+      o.start(t0);
+      lfo.start(t0);
+      o.stop(t0 + len + 0.02);
+      lfo.stop(t0 + len + 0.02);
+    }
   } catch {
     /* audio indisponible */
   }
@@ -121,10 +163,13 @@ export function SessionDone({
         ))}
       </div>
       <div className="win">
-        <div className="win__flame" aria-hidden="true">
-          <Icon name="flame" size={96} filled />
+        <div className="win__hero" aria-hidden="true">
+          <ExerciseAnim id="squatSaut" label="L’athlète PREMYO saute de joie" className="exanim exanim--win" />
         </div>
         <p className="win__count" aria-hidden="true">
+          <span className="win__flame">
+            <Icon name="flame" size={40} filled />
+          </span>
           <b key={streakShown}>{streakShown}</b>
         </p>
         <p className="win__unit">{streakNow > 1 ? 'séances de suite' : 'séance de suite'}</p>
@@ -132,7 +177,10 @@ export function SessionDone({
           Série : {streakNow} séance{streakNow > 1 ? 's' : ''} de suite.
         </span>
         {msg.record && msg.milestone && <span className="win__badge">Nouveau record</span>}
-        <h1 className="win__title">{msg.title}</h1>
+        <h1 className="win__title">
+          <Icon name="flag" size={22} /> Coup de sifflet final
+        </h1>
+        <p className="win__sub">{msg.title}</p>
         <p className="win__text">{msg.text}</p>
       </div>
 

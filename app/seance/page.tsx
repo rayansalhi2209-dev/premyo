@@ -35,6 +35,7 @@ function Seance() {
         <SessionPage
           data={data}
           tpl={tpl}
+          resume={params.get('reprendre') === '1'}
           onExit={() => router.push(href('/'))}
           onComplete={onComplete}
           onFeedback={(v) => update((d) => ({ ...d, feedback: { ...d.feedback, [toISO(new Date())]: v } }))}

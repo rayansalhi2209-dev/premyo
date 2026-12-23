@@ -16,7 +16,7 @@ export default function ReglagesPage() {
         link={playerId ? playerLink(playerId) : ''}
         onSave={(settings) => {
           update((d) => ({ ...d, settings }));
-          notify('Modifications enregistrées');
+          notify('Enregistré');
         }}
         onReset={() => {
           reset();

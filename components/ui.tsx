@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 /** Symbole PREMYO : un « P » dont la boucle devient un arc de récupération, avec un point (le ballon). */
 export function LogoMark({ size = 40, className }: { size?: number; className?: string }) {
@@ -79,7 +79,8 @@ export function ChipGroup<T extends string | number>({
   columns,
   variant = 'default',
 }: {
-  options: readonly { id: T; label: string; short?: string }[];
+  /** `soon` : option visible mais pas encore disponible (grisée, mention « Bientôt »). */
+  options: readonly { id: T; label: string; short?: string; soon?: boolean }[];
   value: T[];
   onChange: (next: T[]) => void;
   multiple?: boolean;
@@ -103,16 +104,22 @@ export function ChipGroup<T extends string | number>({
           <button
             key={String(o.id)}
             type="button"
-            className={selected ? 'chip chip--on' : 'chip'}
+            className={o.soon ? 'chip chip--soon' : selected ? 'chip chip--on' : 'chip'}
             role={multiple ? 'checkbox' : 'radio'}
-            aria-checked={selected}
-            aria-label={variant === 'round' ? o.label : undefined}
+            aria-checked={selected && !o.soon}
+            disabled={o.soon}
+            aria-label={variant === 'round' ? o.label : o.soon ? `${o.label}, bientôt disponible` : undefined}
             onClick={() => {
               if (multiple) onChange(selected ? value.filter((v) => v !== o.id) : [...value, o.id]);
               else onChange([o.id]);
             }}
           >
             {variant === 'round' ? <span aria-hidden="true">{o.short ?? o.label}</span> : o.label}
+            {o.soon && (
+              <span className="chip__soon" aria-hidden="true">
+                Bientôt
+              </span>
+            )}
           </button>
         );
       })}
@@ -148,7 +155,7 @@ export function StepIndicator({ step, total }: { step: number; total: number }) 
 export type IconName =
   | 'menu' | 'close' | 'home' | 'user' | 'calendar' | 'bag' | 'gear' | 'chevL' | 'chevR' | 'chevD'
   | 'play' | 'pause' | 'clock' | 'link' | 'check' | 'alert' | 'flame' | 'ball' | 'shield' | 'wave'
-  | 'stretch' | 'moon' | 'skip' | 'bolt' | 'target' | 'playSquare';
+  | 'stretch' | 'moon' | 'skip' | 'skipBack' | 'flag' | 'bolt' | 'target' | 'playSquare' | 'team';
 
 /** `filled` : version pleine pour home, calendar, bag (onglet actif) et flame (série). */
 export function Icon({ name, size = 22, filled = false }: { name: IconName; size?: number; filled?: boolean }) {
@@ -173,6 +180,9 @@ export function Icon({ name, size = 22, filled = false }: { name: IconName; size
       return <svg {...p}><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" /></svg>;
     case 'user':
       return <svg {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>;
+    case 'team':
+      if (filled) return <svg {...p}><circle cx="9" cy="8" r="3.5" fill="currentColor" /><path d="M2.5 20c1-3.6 3.5-5.5 6.5-5.5s5.5 1.9 6.5 5.5z" fill="currentColor" /><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.5 3.5 5.2" /></svg>;
+      return <svg {...p}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c1-3.6 3.5-5.5 6.5-5.5s5.5 1.9 6.5 5.5M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.5 3.5 5.2" /></svg>;
     case 'calendar':
       if (filled) return <svg {...p}><rect x="3.5" y="5" width="17" height="15" rx="2" fill="currentColor" /><path d="M8 3v4M16 3v4" /><path d="M3.5 10h17" stroke="var(--surface)" /></svg>;
       return <svg {...p}><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>;
@@ -195,6 +205,10 @@ export function Icon({ name, size = 22, filled = false }: { name: IconName; size
       return <svg {...p}><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><path d="M10 8.6v6.8a.6.6 0 0 0 .9.5l5.4-3.4a.6.6 0 0 0 0-1l-5.4-3.4a.6.6 0 0 0-.9.5z" fill="currentColor" strokeWidth={1.4} /></svg>;
     case 'skip':
       return <svg {...p}><path d="M6 5l9 7-9 7z" fill="currentColor" stroke="none" /><path d="M18 5v14" /></svg>;
+    case 'skipBack':
+      return <svg {...p}><path d="M18 5l-9 7 9 7z" fill="currentColor" stroke="none" /><path d="M6 5v14" /></svg>;
+    case 'flag':
+      return <svg {...p}><path d="M5 21V4" /><path d="M5 4h11l-2 4 2 4H5" fill="currentColor" fillOpacity=".25" /></svg>;
     case 'clock':
       return <svg {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>;
     case 'link':
@@ -228,4 +242,51 @@ export function tagIcon(tag: string): IconName {
   if (tag === 'Récupération') return 'wave';
   if (tag === 'Mobilité') return 'stretch';
   return 'shield';
+}
+
+/** Fenêtre de confirmation (quitter une séance, effacer des données). Échap ou le fond = Annuler. */
+export function ConfirmDialog({
+  open,
+  title,
+  text,
+  confirmLabel,
+  cancelLabel = 'Annuler',
+  danger = false,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean;
+  title: string;
+  text: string;
+  confirmLabel: string;
+  cancelLabel?: string;
+  danger?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    cancelRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onCancel]);
+  if (!open) return null;
+  return (
+    <div className="dialog" onClick={(e) => e.target === e.currentTarget && onCancel()}>
+      <div className="dialog__box" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-text">
+        <h2 className="dialog__title" id="dialog-title">{title}</h2>
+        <p className="dialog__text" id="dialog-text">{text}</p>
+        <div className="dialog__row">
+          <button type="button" ref={cancelRef} className="btn btn--primary btn--block" onClick={onCancel}>
+            {cancelLabel}
+          </button>
+          <button type="button" className={danger ? 'btn btn--danger-ghost btn--block' : 'btn btn--ghost btn--block'} onClick={onConfirm}>
+            {confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }

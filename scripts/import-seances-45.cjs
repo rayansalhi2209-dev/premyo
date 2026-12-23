@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const { correctDay } = require('./corrections-45.cjs');
 
 const SRC = path.resolve(process.argv[2] || '45 mn');
 const OUT = path.join(__dirname, '..', 'lib', 'program45.json');

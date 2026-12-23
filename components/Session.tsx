@@ -7,7 +7,8 @@ import { BlockSession } from './BlockSession';
 import { SessionDone, beep, buzz, fmt, useWakeLock, type SessionProps } from './SessionShared';
 import { buildSession } from '@/lib/program';
 import { bestStreak } from '@/lib/motivation';
-import { EQUIPMENT } from '@/lib/store';
+import { AVAILABLE_DURATION, EQUIPMENT } from '@/lib/store';
+import { usePlayer } from './PlayerProvider';
 
 type Phase = 'overview' | 'ready' | 'work' | 'rest' | 'done';
 
@@ -18,23 +19,34 @@ export function SessionPage(props: SessionProps) {
 
 /** Séances de 15 et 30 min : pas encore disponibles, seul le programme 45 min est ouvert. */
 function SessionSoon({ onExit }: { onExit: () => void }) {
+  const { update } = usePlayer();
   return (
     <div className="session session--done session--soon">
       <div className="win">
-        <div className="soon__icon" aria-hidden="true">
-          <Icon name="clock" size={44} />
+        <div className="win__hero" aria-hidden="true">
+          <ExerciseAnim id="squatSaut" label="" still className="exanim exanim--win" />
         </div>
         <h1 className="win__title">Bientôt disponible</h1>
         <p className="win__text">
           Les séances de 15 et 30 min sont indisponibles pour le moment. Elles arrivent très bientôt&nbsp;!
         </p>
-        <p className="win__text soon__hint">
-          En attendant, choisis 45 min dans « Mes disponibilités » pour profiter du programme complet.
-        </p>
+        <p className="win__text soon__hint">En attendant, passe au programme 45 min pour avoir ta séance chaque jour.</p>
       </div>
-      <button type="button" className="btn btn--primary btn--block btn--lg" onClick={onExit}>
-        Retour à l'accueil
-      </button>
+      <div className="soon__actions">
+        <button
+          type="button"
+          className="btn btn--primary btn--block btn--lg"
+          onClick={() => {
+            update((d) => ({ ...d, availability: d.availability ? { ...d.availability, duration: AVAILABLE_DURATION } : d.availability }));
+            onExit();
+          }}
+        >
+          Passer à 45 min
+        </button>
+        <button type="button" className="btn btn--ghost btn--block" onClick={onExit}>
+          Retour à l'accueil
+        </button>
+      </div>
     </div>
   );
 }
