@@ -1,5 +1,5 @@
 /**
- * Symbole PREMYO : « P » italique jaune fluo (LOGO_INK) sur carré noir (logo.jpeg du porteur du projet, redessiné en vectoriel,
+ * Symbole PREMYO : « P » italique jaune fluo (LOGO_INK) sur carré noir (docs/logo.jpeg du porteur du projet, redessiné en vectoriel,
  * écart < 1,5 % avec l'original). Deux pièces dans un carré de 1254 × 1254 : la boucle et le jambage.
  * Fichier sans 'use client' : utilisable par l'animation d'ouverture rendue côté serveur.
  */

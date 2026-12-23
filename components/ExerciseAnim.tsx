@@ -24,12 +24,6 @@ export function frame(def: ExerciseAnimDef): [number, number, number] {
   return [(x1 + x2) / 2 - side / 2, (y1 + y2) / 2 - side / 2 + (def.ground ? 6 : 0), side];
 }
 
-/** Identifiant d'animation d'un exercice (null si l'exercice n'a pas encore d'animation). */
-export function animKey(id: string, isVariant: boolean): string | null {
-  const key = isVariant ? `${id}:variante` : id;
-  return key in EXERCISE_ANIMS ? key : null;
-}
-
 /**
  * Animation en boucle d'un exercice : athlète anatomique gris, muscles ciblés en rouge.
  * Se met en pause hors de l'écran ; figée sur la position clé si l'utilisateur réduit les animations.
