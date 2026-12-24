@@ -443,12 +443,13 @@ export function jokerAvailable(data: PlayerData, today = new Date()): boolean {
 }
 
 /**
- * Note de récupération sur 6 : on part de 6 et on retire 1 point par séance
- * prévue cette semaine (avant aujourd'hui) qui n'a pas été réalisée.
- * `done` ne compte que les séances prévues : une séance bonus un jour de repos
- * ne doit pas afficher 7/6.
+ * Récupération de la semaine : séances réalisées (`done`) sur séances déjà passées (`total`).
+ * Lundi réalisée : 1/1 ; lundi et mardi réalisées : 2/2 ; lundi manquée puis mardi réalisée : 1/2.
+ * La séance du jour n'entre dans le total qu'une fois réalisée (elle n'est pas encore manquée).
+ * `done` ne compte que les séances prévues : une séance bonus un jour de repos n'entre pas dans le total.
+ * `score` (séances prévues de la semaine moins les manquées) donne le niveau : Excellente, Correcte, À relancer.
  */
-export function recoveryScore(data: PlayerData, today = new Date()): { score: number; missed: number; done: number } {
+export function recoveryScore(data: PlayerData, today = new Date()): { score: number; missed: number; done: number; total: number } {
   const plan = weekPlan(data);
   const start = startOfWeek(today);
   const done = new Set(data.completed);
@@ -461,5 +462,5 @@ export function recoveryScore(data: PlayerData, today = new Date()): { score: nu
     // une séance n'est « manquée » que si le joueur était déjà inscrit ce jour-là
     if (i < dayIndex(today) && plan[i] && !done.has(iso) && iso >= toISO(new Date(data.createdAt))) missed++;
   }
-  return { score: Math.max(0, sessionsPerWeek(data) - missed), missed, done: doneCount };
+  return { score: Math.max(0, sessionsPerWeek(data) - missed), missed, done: doneCount, total: doneCount + missed };
 }

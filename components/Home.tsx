@@ -58,14 +58,16 @@ function useCountUp(target: number, ms = 700) {
 }
 
 /**
- * Anneau de récupération : toutes les séances de la semaine = anneau plein.
+ * Anneau de récupération : séances réalisées sur séances déjà passées cette semaine
+ * (1/1, 2/2… ; 1/2 après un oubli). Anneau plein = aucune séance manquée.
  * Le chiffre au centre porte l'information ; couleur + icône + libellé donnent le niveau.
+ * Avant la première séance de la semaine, rien n'est encore compté : « à venir ».
  */
-function RecoveryRing({ score, total }: { score: number; total: number }) {
-  const shown = useCountUp(score);
-  const { level, label } = recoveryLevel(score, total);
+function RecoveryRing({ done, total, level, label }: { done: number; total: number; level: string; label: string }) {
+  const shown = useCountUp(done);
   const R = 64;
   const C = 2 * Math.PI * R;
+  const ratio = total > 0 ? done / total : 0;
   return (
     <div className="summary__ringcol">
       <div
@@ -73,17 +75,26 @@ function RecoveryRing({ score, total }: { score: number; total: number }) {
         role="meter"
         aria-label="Récupération de la semaine"
         aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={score}
-        aria-valuetext={`${score} sur ${total}, ${label}`}
+        aria-valuemax={Math.max(total, 1)}
+        aria-valuenow={done}
+        aria-valuetext={total > 0 ? `${done} sur ${total}, ${label}` : 'Aucune séance passée cette semaine'}
       >
         <svg viewBox="0 0 150 150" aria-hidden="true">
           <circle className="ring__track" cx="75" cy="75" r={R} />
-          <circle className="ring__value" cx="75" cy="75" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - score / total)} />
+          <circle className="ring__value" cx="75" cy="75" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - ratio)} />
         </svg>
         <div className="ring__center" aria-hidden="true">
-          <strong>{shown}</strong>
-          <span>sur {total}</span>
+          {total > 0 ? (
+            <>
+              <strong>{shown}</strong>
+              <span>sur {total}</span>
+            </>
+          ) : (
+            <>
+              <strong>–</strong>
+              <span>à venir</span>
+            </>
+          )}
         </div>
       </div>
       <small className="summary__badge" aria-hidden="true">
@@ -100,9 +111,9 @@ function matchLine(data: PlayerData, today: Date): string | null {
   const m = DAYS.indexOf(matchDay);
   const diff = (m - dayIndex(today) + 7) % 7;
   if (diff === 0) return 'Jour de match !';
-  if (diff === 6) return 'Lendemain de match : place à la récupération';
+  if (diff === 6) return 'Lendemain de match\u00a0: place à la récupération';
   if (diff === 1) return 'Match demain';
-  return `Match ${matchDay} · dans ${diff} jours`;
+  return `Match ${matchDay}\u00a0· dans ${diff} jours`;
 }
 
 /** Frise horizontale des 7 jours, le match marqué d'un ballon. */
@@ -250,9 +261,9 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
   const { update, notify } = usePlayer();
   const today = new Date();
   const todayIso = toISO(today);
-  const { score, missed, done } = recoveryScore(data, today);
+  const { score, missed, done, total } = recoveryScore(data, today);
   const perWeek = sessionsPerWeek(data);
-  const { level } = recoveryLevel(score, perWeek);
+  const { level, label } = recoveryLevel(score, perWeek);
   const info = streakInfo(data, today);
   const tpl = sessionForDate(data, today);
   const doneToday = data.completed.includes(todayIso);
@@ -288,17 +299,26 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
           Aujourd'hui ta récupération est de
         </h2>
         <div className="summary__top">
-          <div className="summary__stat">
+          <div className={`summary__stat${done === 0 ? ' summary__stat--zero' : ''}`}>
             <b>{done}</b>
             <span>réalisée{done > 1 ? 's' : ''}</span>
+            {done >= perWeek ? (
+              <span className="summary__emblem summary__emblem--trophy">
+                <Icon name="trophy" size={26} />
+              </span>
+            ) : (
+              <span className="summary__emblem">
+                <Icon name="boot" size={26} />
+              </span>
+            )}
           </div>
-          <RecoveryRing score={score} total={perWeek} />
-          <div className="summary__stat summary__stat--missed">
-            <b>
-              {missed}
-              {missed > 0 && <i className="rcard" aria-hidden="true" />}
-            </b>
+          <RecoveryRing done={done} total={total} level={level} label={label} />
+          <div className={`summary__stat summary__stat--missed${missed === 0 ? ' summary__stat--zero' : ''}`}>
+            <b>{missed}</b>
             <span>manquée{missed > 1 ? 's' : ''}</span>
+            <span className="summary__emblem">
+              <i className="rcard rcard--big" aria-hidden="true" />
+            </span>
           </div>
         </div>
         <p className="summary__advice">{regularityAdvice(level, info.joker)}</p>

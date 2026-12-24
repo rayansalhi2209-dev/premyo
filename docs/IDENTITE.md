@@ -36,6 +36,7 @@ Le design fonctionne si :
 - Textes : 13 px minimum, plus grands en séance.
 - Barre du haut : menu ☰ (thème et réglages) à gauche, PREMYO au centre (Y en jaune, comme le logotype), série de régularité à droite. Sur les sous-pages, le menu laisse la place au bouton retour.
 - Barre du bas : Accueil, Planning, Séance, Exercices, Profil — 5 onglets maximum, ordre fixe, avec libellés d'un mot, masquée seulement pendant la séance. Planning = calendrier du mois. Profil = tout ce qui concerne le joueur (infos, entraînements et matchs, disponibilités et matériel).
-- Accueil, dans cet ordre : semaine et match, carte « Aujourd'hui ta récupération est de » (anneau au centre), séance du jour, État du jour, Ma semaine.
+- Accueil, dans cet ordre : semaine et match (en gris), carte « Aujourd'hui ta récupération est de » (titre en blanc, anneau au centre), séance du jour, État du jour, Ma semaine.
+- Anneau de récupération : séances réalisées sur séances déjà passées dans la semaine (1/1, 2/2… ; 1/2 après un oubli ; la séance du jour ne compte qu'une fois faite). Sous « réalisées » : un crampon, remplacé par un trophée (jaune) quand toutes les séances de la semaine sont faites. Sous « manquées » : un carton rouge. Icône estompée quand le chiffre est 0.
 - Team PREMYO (ambassadeurs, joueurs pros) : vraie photo, nom en titre façon maillot, citation en blanc ; jamais de faux joueur ni de faux avis en production (fiches « Exemple » seulement en développement et en test). Montrés au premier lancement sur l'écran Bienvenue (bande à faire défiler, sans écran en plus) et dans le menu ☰.
 - Mêmes couleurs par type de séance (Prévention `--prev`, Mobilité `--mob`, Récupération `--recup`) et mêmes noms d'exercices, en français, partout.

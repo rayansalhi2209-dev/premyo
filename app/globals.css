@@ -1072,6 +1072,7 @@ button {
   justify-content: center;
   gap: 6px;
   text-align: center;
+  text-wrap: balance;
   font-weight: 700;
   color: color-mix(in srgb, var(--level) 70%, var(--text));
 }
@@ -3107,15 +3108,18 @@ button {
   height: 16px;
   color: var(--text);
 }
+/* En gris pour laisser le blanc au titre de la carte de récupération ; l'icône suit le texte s'il passe à la ligne */
 .matchline {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
   margin: calc(-1 * var(--sp-1)) 0 var(--sp-4);
   font-size: var(--fs-sm);
   font-weight: 700;
   text-align: center;
+  text-wrap: balance;
+  color: var(--muted);
+}
+.matchline svg {
+  margin-right: 4px;
+  vertical-align: -3px;
 }
 
 /* Durée 15 / 30 min encore active : bannière à la place de la carte du jour */
@@ -3188,7 +3192,7 @@ button {
   text-align: center;
   font-size: var(--fs-md);
   font-weight: 700;
-  color: var(--muted);
+  color: var(--text);
 }
 .summary__title::first-letter {
   text-transform: uppercase;
@@ -3229,12 +3233,28 @@ button {
   font-size: var(--fs-2xl);
   line-height: 1.1;
 }
-.summary__stat .rcard {
-  vertical-align: middle;
-}
 .summary__stat span {
   font-weight: 700;
   color: var(--muted);
+}
+/* Sous le libellé : crampon (réalisées), trophée (toutes les séances de la semaine), carton rouge (manquées) */
+.summary__stat .summary__emblem {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  margin-top: var(--sp-1);
+  color: var(--text);
+}
+.summary__stat .summary__emblem--trophy {
+  color: var(--brand);
+}
+.summary__stat--zero .summary__emblem {
+  opacity: 0.35;
+}
+.rcard.rcard--big {
+  width: 18px;
+  height: 24px;
+  border-radius: 3px;
 }
 @media (max-width: 380px) {
   .summary .ring {

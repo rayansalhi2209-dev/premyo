@@ -151,7 +151,7 @@ export function StepIndicator({ step, total }: { step: number; total: number }) 
 export type IconName =
   | 'menu' | 'close' | 'home' | 'user' | 'calendar' | 'bag' | 'gear' | 'chevL' | 'chevR' | 'chevD'
   | 'play' | 'pause' | 'clock' | 'link' | 'check' | 'alert' | 'flame' | 'ball' | 'shield' | 'wave'
-  | 'stretch' | 'moon' | 'skip' | 'skipBack' | 'flag' | 'bolt' | 'target' | 'playSquare' | 'team' | 'dumbbell';
+  | 'stretch' | 'moon' | 'skip' | 'skipBack' | 'flag' | 'bolt' | 'target' | 'playSquare' | 'team' | 'dumbbell' | 'boot' | 'trophy';
 
 /** `filled` : version pleine pour home, calendar, bag (onglet actif) et flame (série). */
 export function Icon({ name, size = 22, filled = false }: { name: IconName; size?: number; filled?: boolean }) {
@@ -182,6 +182,11 @@ export function Icon({ name, size = 22, filled = false }: { name: IconName; size
     case 'dumbbell':
       if (filled) return <svg {...p}><rect x="2.5" y="9" width="3" height="6" rx="1" fill="currentColor" /><rect x="5.5" y="6.5" width="3.5" height="11" rx="1.2" fill="currentColor" /><rect x="15" y="6.5" width="3.5" height="11" rx="1.2" fill="currentColor" /><rect x="18.5" y="9" width="3" height="6" rx="1" fill="currentColor" /><path d="M9 12h6" /></svg>;
       return <svg {...p}><rect x="2.5" y="9" width="3" height="6" rx="1" /><rect x="5.5" y="6.5" width="3.5" height="11" rx="1.2" /><rect x="15" y="6.5" width="3.5" height="11" rx="1.2" /><rect x="18.5" y="9" width="3" height="6" rx="1" /><path d="M9 12h6" /></svg>;
+    case 'boot':
+      // crampon de foot vu de côté : tige, semelle et quatre crampons
+      return <svg {...p}><path d="M3 4.5h5.5l2.2 4h3c4.2 0 7.2 2 7.3 5.3 0 .7-.5 1.2-1.2 1.2H4a1 1 0 0 1-1-1z" fill="currentColor" /><path d="M6 15.5v3M10 15.5v3M14.5 15.5v3M18.5 15.5v3" strokeWidth={2.6} /></svg>;
+    case 'trophy':
+      return <svg {...p}><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.4 11M17 6h3v1.5a3.5 3.5 0 0 1-3.4 3.5" /><path d="M12 14v3M9 20.5h6l-.8-3.5H9.8z" /></svg>;
     case 'calendar':
       if (filled) return <svg {...p}><rect x="3.5" y="5" width="17" height="15" rx="2" fill="currentColor" /><path d="M8 3v4M16 3v4" /><path d="M3.5 10h17" stroke="var(--surface)" /></svg>;
       return <svg {...p}><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>;
