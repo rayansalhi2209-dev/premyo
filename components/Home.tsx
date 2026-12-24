@@ -304,11 +304,11 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
             <span>réalisée{done > 1 ? 's' : ''}</span>
             {done >= perWeek ? (
               <span className="summary__emblem summary__emblem--trophy">
-                <Icon name="trophy" size={26} />
+                <Icon name="trophy" size={30} />
               </span>
             ) : (
               <span className="summary__emblem">
-                <Icon name="boot" size={26} />
+                <Icon name="boot" size={30} />
               </span>
             )}
           </div>
