@@ -1116,6 +1116,7 @@ button {
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* les lignes ne dépassent jamais la carte */
   border-radius: var(--r-lg);
   background: var(--surface);
   box-shadow: var(--shadow-1);
@@ -1259,6 +1260,15 @@ button {
 .state--missed {
   background: var(--bad-soft);
   color: var(--bad);
+}
+/* Le jour même dans « Ma semaine » : ligne légèrement teintée + pastille « Aujourd'hui » (couleur du jour dans le bandeau) */
+.entries .entry--today {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.state--today {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  color: var(--accent);
 }
 
 /* Calendrier du mois */
@@ -4223,4 +4233,9 @@ a.btn--primary {
 }
 .exsheet__muscles::first-letter {
   text-transform: uppercase;
+}
+
+/* « J-3 », « Jour J » : jamais coupés au tiret */
+.entry__goal {
+  white-space: nowrap;
 }

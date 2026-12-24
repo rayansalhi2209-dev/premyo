@@ -385,23 +385,29 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
         {plan.map((s, i) => {
           const d = addDays(start, i);
           const iso = toISO(d);
-          if (iso === todayIso) return null;
+          // Le jour même reste dans la liste, repéré « Aujourd'hui » ; on le lance depuis « Ta séance du jour ».
+          const isToday = iso === todayIso;
           const st = dayState(data, d, today);
           const past = iso < todayIso;
-          const label = past && st === 'planned' ? '' : ROW_STATE[st];
+          const todayPending = isToday && st !== 'done' && st !== 'rest-done';
+          const label = todayPending ? "Aujourd'hui" : past && st === 'planned' ? '' : ROW_STATE[st];
           return (
-            <li key={iso} className={`entry entry--${s ? tagKey(s.tag) : 'rest'} entry--${st}${past ? ' entry--past' : ''}`}>
+            <li
+              key={iso}
+              className={`entry entry--${s ? tagKey(s.tag) : 'rest'} entry--${st}${past ? ' entry--past' : ''}${isToday ? ' entry--today' : ''}`}
+              aria-current={isToday ? 'date' : undefined}
+            >
               <span className="entry__icon" aria-hidden="true">
                 <Icon name={s ? tagIcon(s.tag) : 'moon'} size={20} />
               </span>
               <div className="entry__body">
                 <span className="entry__eyebrow">
-                  {DAY_NAMES[i]} {d.getDate()}
-                  {s?.blocks && s.goal ? ` · ${s.goal.split(' · ')[0]}` : ''}
+                  {`${DAY_NAMES[i]}\u00a0${d.getDate()}`}
+                  {s?.blocks && s.goal ? <span className="entry__goal"> · {s.goal.split(' · ')[0]}</span> : null}
                 </span>
                 <strong className="entry__title">{s ? s.name : 'Repos'}</strong>
               </div>
-              {label && s && <span className={`state state--${st}`}>{label}</span>}
+              {label && (s || isToday) && <span className={`state state--${todayPending ? 'today' : st}`}>{label}</span>}
             </li>
           );
         })}
