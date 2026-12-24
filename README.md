@@ -7,17 +7,21 @@
 1. **Mon profil joueur** : nom, prénom, âge, niveau (L1 → D5, autres), club, poste. Erreur affichée sous chaque champ manquant.
 2. **Mes entraînements et mes matchs** : jours d'entraînement (plusieurs) + jour de match habituel.
 3. **Mes disponibilités et mon matériel** : 45 min (15 et 30 min affichés « Bientôt », non sélectionnables), matériel (élastique, rouleau, haltères, vélo d'appartement, aucun).
-4. **Accueil** : frise de la semaine (ballon sur le jour de match, « Match samedi · dans N jours »), séance du jour, *État du jour* facultatif (fatigue, sommeil, douleurs ; enregistré, ne modifie pas la séance), anneau *Régularité* compact, « Ma semaine » avec le code J, historique du mois.
+4. **Accueil**, de haut en bas : frise de la semaine (ballon sur le jour de match, « Match samedi · dans N jours »), carte « Aujourd'hui ta récupération est de » (anneau au centre, réalisées à gauche, manquées à droite, niveau et conseil), séance du jour, *État du jour* facultatif (fatigue, sommeil, douleurs ; enregistré, ne modifie pas la séance), « Ma semaine » avec le code J.
 
-Barre du bas avec libellés : Accueil, Planning, Séance (aperçu de la séance du jour : *Coup d'envoi* = 2e touche), Team (ou Matériel tant qu'il n'y a pas d'ambassadeur), Profil. Masquée seulement pendant la séance. Les Réglages s'enregistrent automatiquement (confirmation « Enregistré »).
+**Barre du haut** (`components/TopBar.tsx`, toutes les pages) : menu ☰ à gauche (retour sur les sous-pages), PREMYO au centre (Y en jaune), série de régularité (flamme) à droite. Au lancement, PREMYO apparaît lettre par lettre juste après l'animation d'ouverture, puis la flamme ; une seule fois par lancement. Le menu (panneau depuis la gauche) donne le thème (Sombre, Clair, Auto), les Réglages, le tuto « écran d'accueil » et Team PREMYO quand il y a des ambassadeurs.
+
+**Barre du bas** avec libellés : Accueil, Planning (calendrier du mois), Séance (aperçu de la séance du jour : *Coup d'envoi* = 2e touche), Exercices (bibliothèque), Profil. Masquée seulement pendant la séance. Le **Profil** regroupe tout ce qui concerne le joueur : ses infos, *Mes entraînements et mes matchs*, *Mes disponibilités et mon matériel*. Les Réglages s'enregistrent automatiquement (confirmation « Enregistré »).
+
+**Exercices** (`components/ExerciseLibrary.tsx`, route `/exercices`) : toutes les démonstrations de l'app, une fois chacune, avec le même nom qu'en séance (`ANIM_LABEL`), classées par région (mollets, ischios, quadriceps, fessiers, adducteurs, hanches, tronc, haut du corps) d'après les muscles en rouge de chaque démonstration. Filtres par région ; toucher un exercice ouvre sa fiche (démonstration animée, muscles travaillés).
 
 **Lecteur de séance** (`components/BlockSession.tsx`) : barre segmentée en haut (un segment par exercice), athlète en grand, et en bas, toujours visibles, minuteur ou bouton « Série terminée », *Précédent* / *Mi-temps* / *Suivant*. Exercices chronométrés : compte à rebours et passage automatique. *Précédent* recommence l'exercice si plus de 3 s se sont écoulées, sinon revient au précédent. Un coup de sifflet au coup d'envoi, trois à la fin (selon le réglage du son). La croix et le retour du téléphone demandent confirmation ; la progression est gardée le jour même (`premyo:progress:<id>`) et une barre **Reprendre** apparaît au-dessus des onglets.
 
-**Team PREMYO** (`lib/ambassadors.ts`, `components/Team.tsx`, route `/team`) : les ambassadeurs (joueurs pros) avec photo, club, poste, citation et séance préférée facultative. Bande à faire défiler sur l'écran Bienvenue et onglet *Team*. Pour en ajouter un : photo en portrait dans `public/team/`, puis une fiche dans `AMBASSADORS`. Tant que la liste est vide, rien n'apparaît en production ; en développement et sur les déploiements de test, des fiches « Exemple » sans vraie personne les remplacent. Plus tard : gestion depuis la page d'administration.
+**Team PREMYO** (`lib/ambassadors.ts`, `components/Team.tsx`, route `/team`) : les ambassadeurs (joueurs pros) avec photo, club, poste, citation et séance préférée facultative. Bande à faire défiler sur l'écran Bienvenue et entrée *Team PREMYO* dans le menu ☰. Pour en ajouter un : photo en portrait dans `public/team/`, puis une fiche dans `AMBASSADORS`. Tant que la liste est vide, rien n'apparaît en production ; en développement et sur les déploiements de test, des fiches « Exemple » sans vraie personne les remplacent. Plus tard : gestion depuis la page d'administration.
 
 **Noms d'exercices** : affichés en français par `lib/names.ts` (le programme d'origine n'est pas modifié). Liste à valider par le préparateur : `docs/NOMS-EXERCICES.md`.
 
-**Tuto « écran d’accueil »** (`components/InstallGuide.tsx`) : au tout premier lancement sur téléphone, une feuille en 4 étapes illustrées montre comment ajouter PREMYO à l’écran d’accueil (onglets iPhone / Android choisis selon l’appareil, astuce selon le navigateur, bouton « Installer en une touche » quand Chrome le permet). On le retrouve dans *Mon profil* → Questions fréquentes. Sur iPhone, l’app de l’écran d’accueil a son propre stockage : pendant le tuto, les données du joueur passent dans le lien (`?imp=`) et l’app installée les reprend à son premier lancement.
+**Tuto « écran d’accueil »** (`components/InstallGuide.tsx`) : au tout premier lancement sur téléphone, une feuille en 4 étapes illustrées montre comment ajouter PREMYO à l’écran d’accueil (onglets iPhone / Android choisis selon l’appareil, astuce selon le navigateur, bouton « Installer en une touche » quand Chrome le permet). On le retrouve dans le menu ☰ et dans *Mon profil* → Questions fréquentes. Sur iPhone, l’app de l’écran d’accueil a son propre stockage : pendant le tuto, les données du joueur passent dans le lien (`?imp=`) et l’app installée les reprend à son premier lancement.
 
 ## Règles métier
 
@@ -48,12 +52,12 @@ Tokens dans `app/globals.css` (aucune couleur en dur dans les composants) :
 - **Cartons** : carton rouge = séance manquée (frise, calendrier, liste de la semaine, écran de fin), carton jaune = variante d’exercice. Toujours accompagnés d’un libellé.
 - **Couleurs** : action fluo (`--action`), une couleur par type de séance (`--prev` bleu ciel, `--mob` orange, `--recup` violet) pour les pastilles d’icônes et les barres de progression.
 - **Typo** : Archivo variable ; titres en largeur étendue, gras et en capitales, comme un flocage de maillot ; chiffres façon tableau d’affichage. Retour immédiat à l’appui, barres translucides, réglages d’accessibilité (mouvement, transparence, contraste) respectés.
-- **Accueil** : frise horizontale des jours, carte résumé avec anneau de récupération (X/6, ou X/7 avec le programme 45 min), réalisées / manquées et barres par type, carte « Aujourd’hui » avec bouton rond, liste de la semaine, calendrier du mois.
+- **Accueil** : frise horizontale des jours, carte « Aujourd'hui ta récupération est de » avec l'anneau au centre (X/6, ou X/7 avec le programme 45 min) entre réalisées et manquées, carte de la séance du jour avec bouton rond, État du jour, liste de la semaine. Le calendrier du mois est dans l'onglet Planning.
 - **Séance (façon carnet d’entraînement)** : aperçu avec bouton Démarrer en haut et une carte par exercice (tableau des tours) ; en cours, barre de stats (durée écoulée, exercices, tour), liste du tour avec coches vertes, panneau de repos en bas (−15 s, +15 s, Passer).
-- **Motivation (inspirée de Duolingo, `lib/motivation.ts`)** : compteur de série en haut de l’accueil (flamme grise tant que la séance du jour n’est pas faite), phrase d’encouragement au-dessus de la séance du jour, record de série, paliers fêtés (3, 7, 14, 30, 50, 100, 200, 365), écran de fin avec la série qui monte d’un cran et les coches de la semaine.
+- **Motivation (inspirée de Duolingo, `lib/motivation.ts`)** : compteur de série dans la barre du haut (flamme grise tant que la séance du jour n’est pas faite), phrase d’encouragement au-dessus de la séance du jour, record de série, paliers fêtés (3, 7, 14, 30, 50, 100, 200, 365), écran de fin avec la série qui monte d’un cran et les coches de la semaine.
 - **Démonstrations animées** : voir « Visuels des exercices » ci-dessous.
 - **Note de récupération en feu tricolore** : la carte prend la teinte du niveau, avec une phrase d’action.
-- **Navigation** : barre d’onglets en bas (Journal, Planning, bouton central « Commencer », Matériel, Profil) ; Réglages via l’icône engrenage.
+- **Navigation** : barre du haut (menu ☰, PREMYO, série) et barre d’onglets en bas (Accueil, Planning, Séance, Exercices, Profil).
 
 ## Visuels des exercices
 
@@ -82,7 +86,7 @@ Les joueurs qui choisissent **45 min** reçoivent les séances écrites par le p
 
 - **Postes** : Piston → Latéral, Milieu défensif / offensif → Milieu, Avant-centre → Attaquant.
 - **Matériel** : 9 combinaisons prévues. Haltères prioritaires sur l'élastique, vélo et rouleau ajoutés s'ils sont cochés ; sans haltères ni élastique → version sans matériel.
-- **Version manquante** : le milieu sans matériel n'existe pas encore dans les fichiers ; en attendant, le milieu défensif reçoit la version du défenseur et le milieu offensif celle de l'attaquant (`MISSING` dans `lib/program45.ts`, à retirer quand le fichier arrive).
+- **Version manquante** : milieux défensif et offensif ont la même séance. Le milieu sans matériel n'existe pas encore dans les fichiers ; en attendant, les deux reçoivent la version du défenseur (`MISSING` dans `lib/program45.ts`, à retirer quand le fichier arrive).
 - **Corrections de contenu** (`scripts/corrections-45.cjs`) : mention « avec élastique » sur les 3 exercices de la séance chaîne postérieure en version élastique, « Course légère » à la place de la marche rapide dans les échauffements sans vélo. Appliquées à chaque import ; `node scripts/apply-corrections-45.cjs` les applique au JSON actuel.
 - **Lecteur** (`components/BlockSession.tsx`) : la séance suit les blocs du préparateur. Blocs en texte (échauffement, mobilité…) avec minuteur de la durée du bloc et démonstrations des mouvements cités ; travail principal série par série, chronométré pour les efforts en secondes, validé par le joueur pour les répétitions, puis repos prévu.
 
@@ -99,7 +103,9 @@ Les fichiers dont le contenu ne correspond pas au matériel annoncé sont rempla
 | Route | Page |
 |---|---|
 | `/` | Bienvenue puis inscription en 3 étapes si la configuration n'est pas terminée, sinon l'accueil |
-| `/profil` | Mon profil joueur |
+| `/planning` | Mon planning (calendrier du mois) |
+| `/exercices` | Bibliothèque d'exercices par région |
+| `/profil` | Mon profil joueur, avec les liens vers entraînements/matchs et disponibilités/matériel |
 | `/entrainements` | Mes entraînements et mes matchs |
 | `/disponibilites` | Mes disponibilités et mon matériel |
 | `/reglages` | Réglages |
@@ -107,7 +113,7 @@ Les fichiers dont le contenu ne correspond pas au matériel annoncé sont rempla
 | `/seance?s=<id>` | Séance guidée |
 
 - `app/` : routes, `layout.tsx` (polices, métadonnées, fournisseur de données) et `globals.css`
-- `components/` : `PlayerProvider` (données du joueur + lien `?j=`), `AppShell` (en-tête + barre d’onglets), formulaires, accueil, séance, réglages
+- `components/` : `PlayerProvider` (données du joueur + lien `?j=`), `AppShell` (barre du haut `TopBar` + titre + barre d’onglets), formulaires, accueil, séance, réglages
 - `lib/` : `store.ts` (modèle de données, stockage), `program.ts` (séances, exercices, variantes, note de récupération)
 
 Avant toute modification d'interface : lire `docs/IDENTITE.md`.

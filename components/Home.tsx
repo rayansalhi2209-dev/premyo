@@ -1,7 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChipGroup, Icon, tagIcon, type IconName } from './ui';
 import { usePlayer } from './PlayerProvider';
 import {
@@ -19,10 +18,8 @@ import {
 import { regularityAdvice, streakInfo, todayNudge } from '@/lib/motivation';
 import { AVAILABLE_DURATION, DAYS, EQUIPMENT, addDays, dayIndex, formatLongDate, startOfWeek, toISO, type DayCheck, type PlayerData } from '@/lib/store';
 
-const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const SHORT = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const DAY_NAMES = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
-const TAGS: SessionTemplate['tag'][] = ['Prévention', 'Mobilité', 'Récupération'];
 const STATE_LABEL: Record<DayState, string> = {
   done: 'séance réalisée',
   'rest-done': 'séance bonus réalisée',
@@ -61,32 +58,37 @@ function useCountUp(target: number, ms = 700) {
 }
 
 /**
- * Anneau de régularité (compact) : séances faites ou manquées de la semaine, rien d'autre.
+ * Anneau de récupération : toutes les séances de la semaine = anneau plein.
  * Le chiffre au centre porte l'information ; couleur + icône + libellé donnent le niveau.
  */
-function RegularityRing({ score, total }: { score: number; total: number }) {
+function RecoveryRing({ score, total }: { score: number; total: number }) {
   const shown = useCountUp(score);
   const { level, label } = recoveryLevel(score, total);
   const R = 64;
   const C = 2 * Math.PI * R;
   return (
-    <div
-      className={`ring ring--compact ring--${level}`}
-      role="meter"
-      aria-label="Régularité de la semaine"
-      aria-valuemin={0}
-      aria-valuemax={total}
-      aria-valuenow={score}
-      aria-valuetext={`${score} sur ${total}, ${label}`}
-    >
-      <svg viewBox="0 0 150 150" aria-hidden="true">
-        <circle className="ring__track" cx="75" cy="75" r={R} />
-        <circle className="ring__value" cx="75" cy="75" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - score / total)} />
-      </svg>
-      <div className="ring__center" aria-hidden="true">
-        <strong>{shown}</strong>
-        <span>sur {total}</span>
+    <div className="summary__ringcol">
+      <div
+        className={`ring ring--${level}`}
+        role="meter"
+        aria-label="Récupération de la semaine"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={score}
+        aria-valuetext={`${score} sur ${total}, ${label}`}
+      >
+        <svg viewBox="0 0 150 150" aria-hidden="true">
+          <circle className="ring__track" cx="75" cy="75" r={R} />
+          <circle className="ring__value" cx="75" cy="75" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - score / total)} />
+        </svg>
+        <div className="ring__center" aria-hidden="true">
+          <strong>{shown}</strong>
+          <span>sur {total}</span>
+        </div>
       </div>
+      <small className="summary__badge" aria-hidden="true">
+        <Icon name={LEVEL_ICON[level]} size={12} /> {label}
+      </small>
     </div>
   );
 }
@@ -244,116 +246,14 @@ function DayCheckCard({ data, todayIso }: { data: PlayerData; todayIso: string }
   );
 }
 
-function Calendar({ data }: { data: PlayerData }) {
-  const today = useMemo(() => new Date(), []);
-  const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
-  const [selected, setSelected] = useState(() => toISO(today));
-  const todayIso = toISO(today);
-
-  const days: { d: Date; inMonth: boolean }[] = [];
-  const first = startOfWeek(cursor);
-  const last = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0);
-  for (let d = first; d <= last || dayIndex(d) !== 0; d = addDays(d, 1)) days.push({ d, inMonth: d.getMonth() === cursor.getMonth() });
-
-  const selDate = new Date(selected + 'T12:00:00');
-  const selSession = sessionForDate(data, selDate);
-  const selState = dayState(data, selDate, today);
-  const monthKey = toISO(cursor).slice(0, 7);
-  const monthDone = data.completed.filter((iso) => iso.startsWith(monthKey)).length;
-
-  return (
-    <section className="card cal" aria-labelledby="cal-title">
-      <div className="cal__head">
-        <button type="button" className="icon-btn icon-btn--sm" aria-label="Mois précédent" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}>
-          <Icon name="chevL" size={18} />
-        </button>
-        <h2 className="cal__title" id="cal-title">
-          {MONTHS[cursor.getMonth()]} {cursor.getFullYear()}
-        </h2>
-        <button type="button" className="icon-btn icon-btn--sm" aria-label="Mois suivant" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}>
-          <Icon name="chevR" size={18} />
-        </button>
-      </div>
-      <p className="cal__total">
-        {monthDone > 0
-          ? `${monthDone} séance${monthDone > 1 ? 's' : ''} faite${monthDone > 1 ? 's' : ''} ce mois-ci. Chacune compte !`
-          : 'Pas encore de séance ce mois-ci : la prochaine lance le compteur.'}
-      </p>
-
-      <div className="cal__grid cal__grid--labels" aria-hidden="true">
-        {SHORT.map((s, i) => (
-          <span key={i}>{s}</span>
-        ))}
-      </div>
-
-      <div className="cal__grid" role="group" aria-labelledby="cal-title">
-        {days.map(({ d, inMonth }) => {
-          const iso = toISO(d);
-          const st = dayState(data, d, today);
-          const cls = ['cal__day', `cal__day--${st}`, iso === todayIso && 'cal__day--today', iso === selected && 'cal__day--sel', !inMonth && 'cal__day--out']
-            .filter(Boolean)
-            .join(' ');
-          return (
-            <button
-              type="button"
-              key={iso}
-              className={cls}
-              aria-pressed={iso === selected}
-              aria-label={`${formatLongDate(d)}, ${STATE_LABEL[st]}${iso === todayIso ? ", aujourd'hui" : ''}`}
-              onClick={() => setSelected(iso)}
-            >
-              <span className="cal__num">{d.getDate()}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <ul className="cal__legend" aria-label="Légende">
-        <li>
-          <i className="cal__legend-done" aria-hidden="true" /> Réalisée
-        </li>
-        <li>
-          <i className="rcard" aria-hidden="true" /> Manquée
-        </li>
-        <li>
-          <i className="cal__legend-today" aria-hidden="true" /> Aujourd'hui
-        </li>
-      </ul>
-
-      <div className="cal__detail" aria-live="polite">
-        <span className={`cal__dot cal__dot--${selState}`} aria-hidden="true" />
-        <div>
-          <strong>{selected === todayIso ? "Aujourd'hui" : formatLongDate(selDate)}</strong>
-          <span>
-            {selSession ? selSession.name : 'Repos'} · {STATE_LABEL[selState]}
-          </span>
-        </div>
-        {(cursor.getMonth() !== today.getMonth() || selected !== todayIso) && (
-          <button
-            type="button"
-            className="link-btn"
-            onClick={() => {
-              setCursor(new Date(today.getFullYear(), today.getMonth(), 1));
-              setSelected(todayIso);
-            }}
-          >
-            Aujourd'hui
-          </button>
-        )}
-      </div>
-    </section>
-  );
-}
-
 export function Home({ data, onStart }: { data: PlayerData; onStart: (s: SessionTemplate) => void }) {
-  const { href, update, notify } = usePlayer();
+  const { update, notify } = usePlayer();
   const today = new Date();
   const todayIso = toISO(today);
   const { score, missed, done } = recoveryScore(data, today);
   const perWeek = sessionsPerWeek(data);
-  const { level, label: levelLabel } = recoveryLevel(score, perWeek);
+  const { level } = recoveryLevel(score, perWeek);
   const info = streakInfo(data, today);
-  const streak = info.streak;
   const tpl = sessionForDate(data, today);
   const doneToday = data.completed.includes(todayIso);
   const session = tpl ?? SESSIONS.mobilite;
@@ -367,18 +267,6 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
   const match = matchLine(data, today);
   const oldDuration = data.availability && data.availability.duration !== AVAILABLE_DURATION ? data.availability.duration : null;
 
-  // Répartition par type de séance : séances réalisées / prévues cette semaine.
-  const byTag = TAGS.map((tag) => {
-    let total = 0;
-    let ok = 0;
-    plan.forEach((s, i) => {
-      if (s?.tag !== tag) return;
-      total++;
-      if (dayState(data, addDays(start, i), today) === 'done') ok++;
-    });
-    return { tag, total, ok };
-  }).filter((t) => t.total > 0);
-
   return (
     <div className="journal">
       <header className="jhead">
@@ -386,16 +274,6 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
           <p className="jhead__date">{formatLongDate(today)}</p>
           <h1 className="jhead__hello">Bonjour {p?.firstName}</h1>
         </div>
-        <span
-          className={info.doneToday ? 'streak streak--lit' : 'streak'}
-          aria-label={`Série : ${streak} séance${streak > 1 ? 's' : ''} de suite${info.doneToday ? ', séance du jour faite' : ''}`}
-        >
-          <Icon name="flame" size={20} filled />
-          <b aria-hidden="true">{streak}</b>
-        </span>
-        <Link href={href('/profil')} className="avatar" aria-label="Mon profil">
-          {(p?.firstName[0] ?? '') + (p?.lastName[0] ?? '')}
-        </Link>
       </header>
 
       <WeekStrip data={data} today={today} />
@@ -404,6 +282,27 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
           <Icon name="ball" size={16} /> {match}
         </p>
       )}
+
+      <section className={`card summary summary--${level}`} aria-labelledby="summary-title">
+        <h2 className="summary__title" id="summary-title">
+          Aujourd'hui ta récupération est de
+        </h2>
+        <div className="summary__top">
+          <div className="summary__stat">
+            <b>{done}</b>
+            <span>réalisée{done > 1 ? 's' : ''}</span>
+          </div>
+          <RecoveryRing score={score} total={perWeek} />
+          <div className="summary__stat summary__stat--missed">
+            <b>
+              {missed}
+              {missed > 0 && <i className="rcard" aria-hidden="true" />}
+            </b>
+            <span>manquée{missed > 1 ? 's' : ''}</span>
+          </div>
+        </div>
+        <p className="summary__advice">{regularityAdvice(level, info.joker)}</p>
+      </section>
 
       {oldDuration ? (
         <section className="card soonbanner" aria-labelledby="soon-title">
@@ -425,7 +324,7 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
       ) : (
         <>
           <div className="section-head section-head--stack">
-            <h2 className="section-title">Aujourd'hui</h2>
+            <h2 className="section-title">Ta séance du jour</h2>
             <p className="nudge">{todayNudge(info)}</p>
           </div>
 
@@ -457,42 +356,6 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
 
       <DayCheckCard data={data} todayIso={todayIso} />
 
-      <section className={`card summary summary--compact summary--${level}`} aria-labelledby="summary-title">
-        <div className="summary__row">
-          <RegularityRing score={score} total={perWeek} />
-          <div className="summary__side">
-            <h2 className="summary__title" id="summary-title">
-              Régularité
-            </h2>
-            <p className="summary__level">
-              <Icon name={LEVEL_ICON[level]} size={14} /> {levelLabel}
-            </p>
-            <p className="summary__counts">
-              <span>
-                <b>{done}</b> réalisée{done > 1 ? 's' : ''}
-              </span>
-              <span>
-                <b>{missed}</b> manquée{missed > 1 ? 's' : ''} {missed > 0 && <i className="rcard" aria-hidden="true" />}
-              </span>
-            </p>
-          </div>
-        </div>
-        <p className="summary__advice">{regularityAdvice(level, info.joker)}</p>
-        <ul className="macros">
-          {byTag.map((t) => (
-            <li key={t.tag} className={`macro macro--${tagKey(t.tag)}`}>
-              <span className="macro__label">{t.tag}</span>
-              <span className="macro__bar" aria-hidden="true">
-                <i style={{ width: `${(t.ok / t.total) * 100}%` }} />
-              </span>
-              <span className="macro__val">
-                {t.ok} / {t.total}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <div className="section-head">
         <h2 className="section-title">Ma semaine</h2>
         {info.best > 1 && <span className="section-aside">Record : {info.best}</span>}
@@ -523,12 +386,6 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
           );
         })}
       </ul>
-
-      <div className="section-head">
-        <h2 className="section-title">Historique</h2>
-        <span className="section-aside">{data.completed.length} au total</span>
-      </div>
-      <Calendar data={data} />
     </div>
   );
 }

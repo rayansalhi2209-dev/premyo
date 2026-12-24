@@ -21,6 +21,20 @@ export default function ProfilPage() {
         }}
       />
 
+      <div className="section-head">
+        <h2 className="section-title">Mon programme</h2>
+      </div>
+      <Link href={href('/entrainements')} className="card linkrow">
+        <span className="linkrow__icon" aria-hidden="true">
+          <Icon name="calendar" size={20} />
+        </span>
+        <span className="linkrow__text">
+          <strong>Mes entraînements et mes matchs</strong>
+          <span>Jours d’entraînement, jour de match</span>
+        </span>
+        <Icon name="chevR" size={18} />
+      </Link>
+
       <Link href={href('/disponibilites')} className="card linkrow">
         <span className="linkrow__icon" aria-hidden="true">
           <Icon name="bag" size={20} />

@@ -7,11 +7,14 @@ import { Icon, type IconName } from './ui';
 import { usePlayer } from './PlayerProvider';
 import { SESSIONS, sessionForDate } from '@/lib/program';
 import { loadProgress, type SessionProgress } from '@/lib/store';
-import { TEAM } from '@/lib/ambassadors';
+
+/** Sous-pages du Profil : l'onglet Profil reste allumé. */
+const PROFILE_PAGES = ['/entrainements', '/disponibilites'];
 
 /**
  * Barre du bas, comme dans les apps que les joueurs connaissent : 5 onglets, ordre fixe, avec libellés.
- * Masquée seulement pendant la séance. « Team PREMYO » remplace « Matériel » quand il y a des ambassadeurs. « Séance » ouvre l'aperçu de la séance du jour (Coup d'envoi = 2e touche).
+ * Masquée seulement pendant la séance. « Séance » ouvre l'aperçu de la séance du jour (Coup d'envoi = 2e touche).
+ * Profil regroupe tout ce qui concerne le joueur : infos, entraînements et matchs, disponibilités et matériel.
  */
 export function TabBar() {
   const { data, href, playerId } = usePlayer();
@@ -21,12 +24,9 @@ export function TabBar() {
 
   const tabs: { path: string; label: string; aria?: string; icon: IconName; to: string }[] = [
     { path: '/', label: 'Accueil', icon: 'home', to: href('/') },
-    { path: '/entrainements', label: 'Planning', icon: 'calendar', to: href('/entrainements') },
+    { path: '/planning', label: 'Planning', icon: 'calendar', to: href('/planning') },
     { path: '/seance', label: 'Séance', icon: 'playSquare', to: href('/seance', { s: today.id }) },
-    // Team PREMYO prend la place de Matériel dès qu'il y a des ambassadeurs ; Matériel passe dans le Profil.
-    TEAM.length
-      ? { path: '/team', label: 'Team', aria: 'Team PREMYO', icon: 'team', to: href('/team') }
-      : { path: '/disponibilites', label: 'Matériel', icon: 'bag', to: href('/disponibilites') },
+    { path: '/exercices', label: 'Exercices', icon: 'dumbbell', to: href('/exercices') },
     { path: '/profil', label: 'Profil', icon: 'user', to: href('/profil') },
   ];
 
@@ -36,7 +36,7 @@ export function TabBar() {
       <nav className="tabbar" aria-label="Navigation principale">
         <ul>
           {tabs.map((t) => {
-            const on = pathname === t.path;
+            const on = pathname === t.path || (t.path === '/profil' && PROFILE_PAGES.includes(pathname));
             return (
               <li key={t.path}>
                 <Link href={t.to} className={on ? 'tabbar__tab tabbar__tab--on' : 'tabbar__tab'} aria-current={on ? 'page' : undefined} aria-label={t.aria}>

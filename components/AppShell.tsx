@@ -1,13 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
-import { Icon, Logo } from './ui';
+import { Logo } from './ui';
 import { TabBar } from './TabBar';
+import { TopBar } from './TopBar';
 import { usePlayer } from './PlayerProvider';
 import { isSetupComplete } from '@/lib/store';
-import { TEAM } from '@/lib/ambassadors';
 
 export function Loading() {
   return (
@@ -17,8 +16,17 @@ export function Loading() {
   );
 }
 
+/** Pages ouvertes depuis une autre (Profil ou menu), pas depuis la barre du bas : bouton retour, et où revenir par défaut. */
+const SUB_PAGES: Record<string, string> = {
+  '/entrainements': '/profil',
+  '/disponibilites': '/profil',
+  '/reglages': '/',
+  '/team': '/',
+};
+
 /**
- * Habillage des pages une fois la configuration terminée : en-tête + barre d'onglets en bas.
+ * Habillage des pages une fois la configuration terminée : barre du haut (menu, PREMYO, série),
+ * titre de la page, barre d'onglets en bas.
  * Si le joueur n'a pas terminé sa configuration, il est renvoyé vers l'accueil (parcours d'inscription).
  */
 export function AppShell({ title, children }: { title?: string; children: ReactNode }) {
@@ -31,30 +39,16 @@ export function AppShell({ title, children }: { title?: string; children: ReactN
     if (ready && !setupDone && pathname !== '/') router.replace(href('/'));
   }, [ready, setupDone, pathname, router, href]);
 
-  // Pages ouvertes depuis une autre (pas depuis la barre du bas) : bouton retour à gauche.
-  const sub = pathname === '/reglages' || (pathname === '/disponibilites' && TEAM.length > 0);
+  const parent = SUB_PAGES[pathname];
 
   if (!ready || !setupDone) return <Loading />;
 
   return (
     <div className="app">
-      {title && (
-        <header className="appbar">
-          {sub && (
-            <button type="button" className="icon-btn" aria-label="Retour" onClick={() => (window.history.length > 1 ? router.back() : router.push(href('/profil')))}>
-              <Icon name="chevL" />
-            </button>
-          )}
-          <h1 className="appbar__title">{title}</h1>
-          {pathname !== '/reglages' && (
-            <Link href={href('/reglages')} className="icon-btn" aria-label="Réglages">
-              <Icon name="gear" />
-            </Link>
-          )}
-        </header>
-      )}
+      <TopBar back={Boolean(parent)} onBack={() => (window.history.length > 1 ? router.back() : router.push(href(parent ?? '/')))} />
 
       <main className="page page--enter" key={pathname}>
+        {title && <h1 className="page-title">{title}</h1>}
         {children}
       </main>
 

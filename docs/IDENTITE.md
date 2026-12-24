@@ -34,6 +34,8 @@ Le design fonctionne si :
 
 - Zones tactiles : 44 px minimum.
 - Textes : 13 px minimum, plus grands en séance.
-- Barre du bas : Accueil, Planning, Séance, Team, Profil — 5 onglets maximum, ordre fixe, avec libellés d'un mot, masquée seulement pendant la séance. Tant qu'aucun ambassadeur n'est en ligne, l'onglet Team est remplacé par Matériel ; « Mes disponibilités et mon matériel » est toujours accessible depuis le Profil.
-- Team PREMYO (ambassadeurs, joueurs pros) : vraie photo, nom en titre façon maillot, citation en blanc ; jamais de faux joueur ni de faux avis en production (fiches « Exemple » seulement en développement et en test). Montrés au premier lancement sur l'écran Bienvenue (bande à faire défiler, sans écran en plus).
+- Barre du haut : menu ☰ (thème et réglages) à gauche, PREMYO au centre (Y en jaune, comme le logotype), série de régularité à droite. Sur les sous-pages, le menu laisse la place au bouton retour.
+- Barre du bas : Accueil, Planning, Séance, Exercices, Profil — 5 onglets maximum, ordre fixe, avec libellés d'un mot, masquée seulement pendant la séance. Planning = calendrier du mois. Profil = tout ce qui concerne le joueur (infos, entraînements et matchs, disponibilités et matériel).
+- Accueil, dans cet ordre : semaine et match, carte « Aujourd'hui ta récupération est de » (anneau au centre), séance du jour, État du jour, Ma semaine.
+- Team PREMYO (ambassadeurs, joueurs pros) : vraie photo, nom en titre façon maillot, citation en blanc ; jamais de faux joueur ni de faux avis en production (fiches « Exemple » seulement en développement et en test). Montrés au premier lancement sur l'écran Bienvenue (bande à faire défiler, sans écran en plus) et dans le menu ☰.
 - Mêmes couleurs par type de séance (Prévention `--prev`, Mobilité `--mob`, Récupération `--recup`) et mêmes noms d'exercices, en français, partout.

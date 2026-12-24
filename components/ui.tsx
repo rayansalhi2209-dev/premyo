@@ -151,7 +151,7 @@ export function StepIndicator({ step, total }: { step: number; total: number }) 
 export type IconName =
   | 'menu' | 'close' | 'home' | 'user' | 'calendar' | 'bag' | 'gear' | 'chevL' | 'chevR' | 'chevD'
   | 'play' | 'pause' | 'clock' | 'link' | 'check' | 'alert' | 'flame' | 'ball' | 'shield' | 'wave'
-  | 'stretch' | 'moon' | 'skip' | 'skipBack' | 'flag' | 'bolt' | 'target' | 'playSquare' | 'team';
+  | 'stretch' | 'moon' | 'skip' | 'skipBack' | 'flag' | 'bolt' | 'target' | 'playSquare' | 'team' | 'dumbbell';
 
 /** `filled` : version pleine pour home, calendar, bag (onglet actif) et flame (série). */
 export function Icon({ name, size = 22, filled = false }: { name: IconName; size?: number; filled?: boolean }) {
@@ -179,6 +179,9 @@ export function Icon({ name, size = 22, filled = false }: { name: IconName; size
     case 'team':
       if (filled) return <svg {...p}><circle cx="9" cy="8" r="3.5" fill="currentColor" /><path d="M2.5 20c1-3.6 3.5-5.5 6.5-5.5s5.5 1.9 6.5 5.5z" fill="currentColor" /><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.5 3.5 5.2" /></svg>;
       return <svg {...p}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c1-3.6 3.5-5.5 6.5-5.5s5.5 1.9 6.5 5.5M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.5 3.5 5.2" /></svg>;
+    case 'dumbbell':
+      if (filled) return <svg {...p}><rect x="2.5" y="9" width="3" height="6" rx="1" fill="currentColor" /><rect x="5.5" y="6.5" width="3.5" height="11" rx="1.2" fill="currentColor" /><rect x="15" y="6.5" width="3.5" height="11" rx="1.2" fill="currentColor" /><rect x="18.5" y="9" width="3" height="6" rx="1" fill="currentColor" /><path d="M9 12h6" /></svg>;
+      return <svg {...p}><rect x="2.5" y="9" width="3" height="6" rx="1" /><rect x="5.5" y="6.5" width="3.5" height="11" rx="1.2" /><rect x="15" y="6.5" width="3.5" height="11" rx="1.2" /><rect x="18.5" y="9" width="3" height="6" rx="1" /><path d="M9 12h6" /></svg>;
     case 'calendar':
       if (filled) return <svg {...p}><rect x="3.5" y="5" width="17" height="15" rx="2" fill="currentColor" /><path d="M8 3v4M16 3v4" /><path d="M3.5 10h17" stroke="var(--surface)" /></svg>;
       return <svg {...p}><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>;

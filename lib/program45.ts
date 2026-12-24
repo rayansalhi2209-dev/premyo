@@ -52,11 +52,12 @@ const POSTE: Record<string, string> = {
 
 /**
  * Versions que le préparateur n'a pas (encore) fournies : on prend celle du poste le plus proche.
- * Milieu sans matériel → défenseur pour le milieu défensif, attaquant pour le milieu offensif.
- * À retirer quand le fichier « Milieu / Sans matériel » est ajouté.
+ * Milieux défensif et offensif : même séance (contraintes proches, décision du porteur du projet).
+ * Milieu sans matériel → version défenseur pour les deux, à retirer quand le fichier
+ * « Milieu / Sans matériel » est ajouté.
  */
 const MISSING: Record<string, Record<string, string>> = {
-  'milieu/none': { 'Milieu défensif': 'defenseur', 'Milieu offensif': 'attaquant' },
+  'milieu/none': { 'Milieu défensif': 'defenseur', 'Milieu offensif': 'defenseur' },
 };
 
 /**
