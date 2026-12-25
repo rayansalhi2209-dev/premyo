@@ -5,6 +5,7 @@ import { ExerciseAnim } from './ExerciseAnim';
 import { Icon } from './ui';
 import { EXERCISE_ANIMS } from './anim/catalog';
 import { ANIM_LABEL } from './anim/match45';
+import { EXERCISE_TYPE, EXERCISE_TYPES, EXERCISE_TYPE_LABEL, type ExerciseType } from '@/lib/exerciseTypes';
 
 /** Régions du corps, dans l'ordre de la bibliothèque, et les muscles des démonstrations qui y appartiennent. */
 const REGIONS = [
@@ -41,6 +42,8 @@ interface LibEx {
   /** régions travaillées, la principale en premier */
   regions: RegionId[];
   muscles: string[];
+  /** échauffement, renforcement, mobilité ou récupération (lib/exerciseTypes.ts) */
+  type: ExerciseType | null;
 }
 
 function regionOf(muscle: string): RegionId {
@@ -57,25 +60,32 @@ function buildLibrary(): LibEx[] {
     seen.add(name);
     const muscles = [...new Set(def.targets.map((t) => t.split(':')[0]))];
     const regions = [...new Set(muscles.map(regionOf))];
-    list.push({ id, name, regions: regions.length ? regions : ['autres'], muscles });
+    list.push({ id, name, regions: regions.length ? regions : ['autres'], muscles, type: EXERCISE_TYPE[id] ?? null });
   }
   return list.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 }
 
-const ALL_REGIONS: { id: RegionId; label: string }[] = [...REGIONS.map((r) => ({ id: r.id, label: r.label })), { id: 'autres', label: 'Respiration et récupération' }];
+const ALL_REGIONS: { id: RegionId; label: string }[] = [...REGIONS.map((r) => ({ id: r.id, label: r.label })), { id: 'autres', label: 'Respiration' }];
 
-/** Onglet Exercices : bibliothèque des exercices, classée par région (mollets, ischios, quadriceps…). */
+/** Onglet Exercices : bibliothèque des exercices, classée par région (mollets, ischios…), puis par type une fois la région choisie. */
 export function ExerciseLibrary() {
   const library = useMemo(buildLibrary, []);
   const [filter, setFilter] = useState<RegionId | 'tous'>('tous');
   const [open, setOpen] = useState<LibEx | null>(null);
   const regions = ALL_REGIONS.filter((r) => library.some((e) => e.regions.includes(r.id)));
 
-  // « Tous » : une section par région principale. Une région choisie : tous les exercices qui la travaillent.
-  const sections =
-    filter === 'tous'
-      ? regions.map((r) => ({ ...r, items: library.filter((e) => e.regions[0] === r.id) })).filter((s) => s.items.length)
-      : regions.filter((r) => r.id === filter).map((r) => ({ ...r, items: library.filter((e) => e.regions.includes(r.id)) }));
+  // « Tous » : une section par région principale.
+  // Une région choisie : ses exercices par type, dans l'ordre d'une séance (échauffement, renforcement, mobilité, récupération).
+  const region = regions.find((r) => r.id === filter);
+  const sections = region
+    ? (() => {
+        const items = library.filter((e) => e.regions.includes(region.id));
+        const byType = EXERCISE_TYPES.map((t) => ({ id: `${region.id}-${t}`, label: EXERCISE_TYPE_LABEL[t], items: items.filter((e) => e.type === t) }));
+        // Exercice pas encore classé : à la fin, pour ne jamais le perdre.
+        const other = { id: `${region.id}-autres`, label: 'Autres', items: items.filter((e) => !e.type) };
+        return [...byType, other].filter((s) => s.items.length);
+      })()
+    : regions.map((r) => ({ ...r, items: library.filter((e) => e.regions[0] === r.id) })).filter((s) => s.items.length);
 
   return (
     <div className="lib">
@@ -84,7 +94,7 @@ export function ExerciseLibrary() {
       <div className="lib__filters" role="group" aria-label="Région du corps">
         {[{ id: 'tous' as const, label: 'Tous' }, ...regions].map((r) => (
           <button key={r.id} type="button" className={filter === r.id ? 'lib__chip lib__chip--on' : 'lib__chip'} aria-pressed={filter === r.id} onClick={() => setFilter(r.id)}>
-            {r.id === 'autres' ? 'Récupération' : r.label}
+            {r.label}
           </button>
         ))}
       </div>
@@ -154,12 +164,20 @@ function ExerciseSheet({ ex, onClose }: { ex: LibEx; onClose: () => void }) {
         <h2 className="exsheet__title" id="exsheet-title">
           {ex.name}
         </h2>
-        {ex.muscles.length > 0 && (
-          <p className="exsheet__muscles">
-            <span>Muscles travaillés</span>
-            {ex.muscles.map((m) => MUSCLE_NAME[m] ?? m).join(', ')}
-          </p>
-        )}
+        <div className="exsheet__facts">
+          {ex.type && (
+            <p className="exsheet__muscles">
+              <span>Type</span>
+              {EXERCISE_TYPE_LABEL[ex.type]}
+            </p>
+          )}
+          {ex.muscles.length > 0 && (
+            <p className="exsheet__muscles">
+              <span>Muscles travaillés</span>
+              {ex.muscles.map((m) => MUSCLE_NAME[m] ?? m).join(', ')}
+            </p>
+          )}
+        </div>
         <button type="button" className="btn btn--ghost btn--block" onClick={() => ref.current?.close()}>
           Fermer
         </button>

@@ -4231,6 +4231,17 @@ a.btn--primary {
   text-transform: uppercase;
   color: var(--text);
 }
+/* Type et muscles travaillés, côte à côte */
+.exsheet__facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2) var(--sp-6);
+  margin: 0 0 var(--sp-5);
+}
+.exsheet__facts .exsheet__muscles {
+  margin: 0;
+}
 .exsheet__muscles::first-letter {
   text-transform: uppercase;
 }
