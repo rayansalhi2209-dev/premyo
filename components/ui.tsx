@@ -183,8 +183,8 @@ export function Icon({ name, size = 22, filled = false }: { name: IconName; size
       if (filled) return <svg {...p}><rect x="2.5" y="9" width="3" height="6" rx="1" fill="currentColor" /><rect x="5.5" y="6.5" width="3.5" height="11" rx="1.2" fill="currentColor" /><rect x="15" y="6.5" width="3.5" height="11" rx="1.2" fill="currentColor" /><rect x="18.5" y="9" width="3" height="6" rx="1" fill="currentColor" /><path d="M9 12h6" /></svg>;
       return <svg {...p}><rect x="2.5" y="9" width="3" height="6" rx="1" /><rect x="5.5" y="6.5" width="3.5" height="11" rx="1.2" /><rect x="15" y="6.5" width="3.5" height="11" rx="1.2" /><rect x="18.5" y="9" width="3" height="6" rx="1" /><path d="M9 12h6" /></svg>;
     case 'boot':
-      // crampon de foot vu de côté, au trait comme le trophée : talon, cou-de-pied, bout allongé, semelle et quatre crampons
-      return <svg {...p}><path d="M6 5l4 .8 2.5 3.7c3.1.4 6.9 1.4 8 3.7.5 1-.1 1.8-1.1 1.8H5.6c-.7 0-1.2-.6-1.1-1.3L5 8.2C5.1 6.8 5.4 5.8 6 5z" /><path d="M4.7 12.3h15.8" /><path d="M7.5 15v2.5M11 15v2.5M14.5 15v2.5M18 15v2" /></svg>;
+      // crampon de foot de profil, au trait comme le trophée : bout à gauche, lacets, talon relevé, semelle avec une marche, crampons avant et arrière
+      return <svg {...p}><path d="M2.5 15c0-1.8 1.1-2.9 2.9-3.4l7.1-4.8c1 1.6 2.4 2.4 3.9 2.4 1.6 0 2.8-.9 3.4-2.6l1.2-.4.6 10.3H4c-.8 0-1.5-.7-1.5-1.5z" /><path d="M3 14.6h8.8l1.4-1.3h8.2" /><path d="M7.6 10.1l1 1.7M9.6 8.8l1 1.7M11.4 7.6l1 1.7" /><path d="M5.2 16.5v2.2M8.4 16.5v2.2M11.6 16.5v2.2M16.2 16.5v2.2M19.6 16.5v2.2" /></svg>;
     case 'trophy':
       return <svg {...p}><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.4 11M17 6h3v1.5a3.5 3.5 0 0 1-3.4 3.5" /><path d="M12 14v3M9 20.5h6l-.8-3.5H9.8z" /></svg>;
     case 'calendar':

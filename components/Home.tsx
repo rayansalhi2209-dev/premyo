@@ -308,7 +308,7 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
               </span>
             ) : (
               <span className="summary__emblem">
-                <Icon name="boot" size={30} />
+                <Icon name="boot" size={34} />
               </span>
             )}
           </div>

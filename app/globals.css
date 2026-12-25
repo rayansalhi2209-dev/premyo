@@ -3251,7 +3251,7 @@ button {
 .summary__stat .summary__emblem {
   display: grid;
   place-items: center;
-  height: 30px;
+  height: 34px;
   margin-top: var(--sp-1);
   color: var(--text);
 }
