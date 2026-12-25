@@ -8,5 +8,6 @@ premyo-source.zip
 .env*
 !.env.example
 
-# Fichiers sources du préparateur (Pages) : seul lib/program45.json est versionné
+# Fichiers sources du préparateur (Pages, PDF) : seuls lib/program45.json et lib/program30.json sont versionnés
 /45 mn/
+/30 mn/

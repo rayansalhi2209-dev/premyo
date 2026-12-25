@@ -6,12 +6,12 @@ import { usePlayer } from './PlayerProvider';
 import type { SessionProps } from './SessionShared';
 import { AVAILABLE_DURATION } from '@/lib/store';
 
-/** Séance en blocs (programme 45 min) ; les séances de 15 et 30 min ne sont pas encore disponibles. */
+/** Séance en blocs (programmes 30 et 45 min) ; les séances de 15 min ne sont pas encore disponibles. */
 export function SessionPage(props: SessionProps) {
   return props.tpl.blocks ? <BlockSession {...props} blocks={props.tpl.blocks} /> : <SessionSoon onExit={props.onExit} />;
 }
 
-/** Séances de 15 et 30 min : pas encore disponibles, seul le programme 45 min est ouvert. */
+/** Séances de 15 min : pas encore disponibles, les programmes 30 et 45 min sont ouverts. */
 function SessionSoon({ onExit }: { onExit: () => void }) {
   const { update } = usePlayer();
   return (
@@ -22,7 +22,7 @@ function SessionSoon({ onExit }: { onExit: () => void }) {
         </div>
         <h1 className="win__title">Bientôt disponible</h1>
         <p className="win__text">
-          Les séances de 15 et 30 min sont indisponibles pour le moment. Elles arrivent très bientôt&nbsp;!
+          Les séances de 15 min sont indisponibles pour le moment. Elles arrivent très bientôt&nbsp;!
         </p>
         <p className="win__text soon__hint">En attendant, passe au programme 45 min pour avoir ta séance chaque jour.</p>
       </div>

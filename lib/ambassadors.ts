@@ -22,7 +22,7 @@ export interface Ambassador {
   quote: string;
   /** Chemin de la photo dans `public/`, ex. `/team/prenom-nom.jpg`. */
   photo?: string;
-  /** Sa séance préférée, en code J du programme 45 min (ex. « J+1 »). Facultatif. */
+  /** Sa séance préférée, en code J du programme du préparateur (ex. « J+1 »). Facultatif. */
   favorite?: string;
   /** Fiche de démonstration : affichée avec la mention « Exemple », jamais en production. */
   example?: boolean;

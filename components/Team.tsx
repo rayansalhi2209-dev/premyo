@@ -27,7 +27,7 @@ function Portrait({ a, still = false }: { a: Ambassador; still?: boolean }) {
 /** Fiche complète (page Team PREMYO). */
 function AmbassadorCard({ a }: { a: Ambassador }) {
   const { data, href } = usePlayer();
-  const fav = a.favorite ? weekPlan(data).find((s) => s?.id === `j45:${a.favorite}`) : null;
+  const fav = a.favorite ? weekPlan(data).find((s) => s?.blocks && s.day === a.favorite) : null;
   return (
     <li className="amb">
       <figure className="amb__figure">

@@ -16,7 +16,7 @@ import {
   type SessionTemplate,
 } from '@/lib/program';
 import { regularityAdvice, streakInfo, todayNudge } from '@/lib/motivation';
-import { AVAILABLE_DURATION, DAYS, EQUIPMENT, addDays, dayIndex, formatLongDate, startOfWeek, toISO, type DayCheck, type PlayerData } from '@/lib/store';
+import { AVAILABLE_DURATION, DAYS, isDurationAvailable, EQUIPMENT, addDays, dayIndex, formatLongDate, startOfWeek, toISO, type DayCheck, type PlayerData } from '@/lib/store';
 
 const SHORT = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const DAY_NAMES = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
@@ -276,7 +276,7 @@ export function Home({ data, onStart }: { data: PlayerData; onStart: (s: Session
   const start = startOfWeek(today);
   const p = data.profile;
   const match = matchLine(data, today);
-  const oldDuration = data.availability && data.availability.duration !== AVAILABLE_DURATION ? data.availability.duration : null;
+  const oldDuration = data.availability && !isDurationAvailable(data.availability.duration) ? data.availability.duration : null;
 
   return (
     <div className="journal">

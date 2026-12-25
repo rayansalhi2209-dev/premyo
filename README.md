@@ -6,7 +6,7 @@
 
 1. **Mon profil joueur** : nom, prénom, âge, niveau (L1 → D5, autres), club, poste. Erreur affichée sous chaque champ manquant.
 2. **Mes entraînements et mes matchs** : jours d'entraînement (plusieurs) + jour de match habituel.
-3. **Mes disponibilités et mon matériel** : 45 min (15 et 30 min affichés « Bientôt », non sélectionnables), matériel (élastique, rouleau, haltères, vélo d'appartement, aucun).
+3. **Mes disponibilités et mon matériel** : 30 ou 45 min (15 min affiché « Bientôt », non sélectionnable), matériel (élastique, rouleau, haltères, vélo d'appartement, aucun).
 4. **Accueil**, de haut en bas : frise de la semaine (ballon sur le jour de match, « Match samedi · dans N jours »), carte « Aujourd'hui ta récupération est de » (anneau au centre, réalisées à gauche, manquées à droite, niveau et conseil), séance du jour, *État du jour* facultatif (fatigue, sommeil, douleurs ; enregistré, ne modifie pas la séance), « Ma semaine » avec le code J.
 
 **Barre du haut** (`components/TopBar.tsx`, toutes les pages) : menu ☰ à gauche (retour sur les sous-pages), PREMYO au centre (Y en jaune), série de régularité (flamme) à droite. Au lancement, PREMYO apparaît lettre par lettre juste après l'animation d'ouverture, puis la flamme ; une seule fois par lancement. Le menu (panneau depuis la gauche) donne le thème (Sombre, Clair, Auto), les Réglages, le tuto « écran d'accueil » et Team PREMYO quand il y a des ambassadeurs.
@@ -52,7 +52,7 @@ Tokens dans `app/globals.css` (aucune couleur en dur dans les composants) :
 - **Cartons** : carton rouge = séance manquée (frise, calendrier, liste de la semaine, écran de fin), carton jaune = variante d’exercice. Toujours accompagnés d’un libellé.
 - **Couleurs** : action fluo (`--action`), une couleur par type de séance (`--prev` bleu ciel, `--mob` orange, `--recup` violet) pour les pastilles d’icônes et les barres de progression.
 - **Typo** : Archivo variable ; titres en largeur étendue, gras et en capitales, comme un flocage de maillot ; chiffres façon tableau d’affichage. Retour immédiat à l’appui, barres translucides, réglages d’accessibilité (mouvement, transparence, contraste) respectés.
-- **Accueil** : frise horizontale des jours, carte « Aujourd'hui ta récupération est de » avec l'anneau au centre (X/6, ou X/7 avec le programme 45 min) entre réalisées et manquées, carte de la séance du jour avec bouton rond, État du jour, liste de la semaine. Le calendrier du mois est dans l'onglet Planning.
+- **Accueil** : frise horizontale des jours, carte « Aujourd'hui ta récupération est de » avec l'anneau au centre (X/6, ou X/7 avec les programmes 30 et 45 min) entre réalisées et manquées, carte de la séance du jour avec bouton rond, État du jour, liste de la semaine. Le calendrier du mois est dans l'onglet Planning.
 - **Séance (façon carnet d’entraînement)** : aperçu avec bouton Démarrer en haut et une carte par exercice (tableau des tours) ; en cours, barre de stats (durée écoulée, exercices, tour), liste du tour avec coches vertes, panneau de repos en bas (−15 s, +15 s, Passer).
 - **Motivation (inspirée de Duolingo, `lib/motivation.ts`)** : compteur de série dans la barre du haut (flamme grise tant que la séance du jour n’est pas faite), phrase d’encouragement au-dessus de la séance du jour, record de série, paliers fêtés (3, 7, 14, 30, 50, 100, 200, 365), écran de fin avec la série qui monte d’un cran et les coches de la semaine.
 - **Démonstrations animées** : voir « Visuels des exercices » ci-dessous.
@@ -80,14 +80,15 @@ Fichiers :
 
 Ajouter un exercice au programme 45 min : si `match45.ts` ne le reconnaît pas, ajouter une règle (et au besoin une animation dans `exercises45.tsx`).
 
-## Programme 45 min (préparateur)
+## Programmes 30 et 45 min (préparateur)
 
-Les joueurs qui choisissent **45 min** reçoivent les séances écrites par le préparateur : 7 séances par semaine calées sur le jour de match (J+1, J+2, J-4, J-3, J-2, J-1, Jour J), sans jour de repos, une version par poste et par matériel. En 15 et 30 min, le programme standard (6 séances + 1 repos) est inchangé.
+Les joueurs qui choisissent **30 min** ou **45 min** reçoivent les séances écrites par le préparateur pour cette durée : 7 séances par semaine calées sur le jour de match (J+1, J+2, J-4, J-3, J-2, J-1, Jour J), sans jour de repos, une version par poste et par matériel. Les deux programmes ont la même structure (`lib/program45.ts`, `coachProgram`) ; seules les données changent (`lib/program45.json`, `lib/program30.json`). 15 min n'est pas encore disponible.
 
 - **Postes** : Piston → Latéral, Milieu défensif / offensif → Milieu, Avant-centre → Attaquant.
 - **Matériel** : 9 combinaisons prévues. Haltères prioritaires sur l'élastique, vélo et rouleau ajoutés s'ils sont cochés ; sans haltères ni élastique → version sans matériel.
-- **Version manquante** : milieux défensif et offensif ont la même séance. Le milieu sans matériel n'existe pas encore dans les fichiers ; en attendant, les deux reçoivent la version du défenseur (`MISSING` dans `lib/program45.ts`, à retirer quand le fichier arrive).
-- **Corrections de contenu** (`scripts/corrections-45.cjs`) : mention « avec élastique » sur les 3 exercices de la séance chaîne postérieure en version élastique, « Course légère » à la place de la marche rapide dans les échauffements sans vélo. Appliquées à chaque import ; `node scripts/apply-corrections-45.cjs` les applique au JSON actuel.
+- **Version manquante** : milieux défensif et offensif ont la même séance. En 45 min, le milieu sans matériel n'existe pas encore dans les fichiers (il existe en 30 min) ; en attendant, les deux reçoivent la version du défenseur (`MISSING` dans `lib/program45.ts`, à retirer quand le fichier arrive).
+- **Corrections de contenu** (`scripts/corrections-45.cjs`) : mention « avec élastique » sur les 3 exercices de la séance chaîne postérieure en version élastique, « Course légère » à la place de la marche rapide dans les échauffements sans vélo. Appliquées à chaque import (30 et 45 min) ; `node scripts/apply-corrections-45.cjs` les applique au JSON 45 min actuel.
+- **30 min** : les fichiers Latéral sont des copies de ceux de l'Ailier. Les paragraphes « Modifications » des PDF (passage de 45 à 30 min, note pour le préparateur) ne sont pas affichés au joueur.
 - **Lecteur** (`components/BlockSession.tsx`) : la séance suit les blocs du préparateur. Blocs en texte (échauffement, mobilité…) avec minuteur de la durée du bloc et démonstrations des mouvements cités ; travail principal série par série, chronométré pour les efforts en secondes, validé par le joueur pour les répétitions, puis repos prévu.
 
 ### Mettre à jour les séances
@@ -95,6 +96,8 @@ Les joueurs qui choisissent **45 min** reçoivent les séances écrites par le p
 1. Placer les fichiers Pages dans `45 mn/<Poste>/<Matériel>/<séance>.pages` à la racine du projet.
 2. Lancer `node scripts/import-seances-45.cjs "45 mn"` : le script lit les .pages et régénère `lib/program45.json`.
 3. Relire les avertissements affichés, vérifier une séance dans l'app, puis publier.
+
+Séances 30 min : placer les PDF dans `30 mn/<Poste>/<Matériel>/<séance>.pdf`, puis lancer `node scripts/import-seances-30.cjs "30 mn"` (régénère `lib/program30.json` ; nécessite `pdftotext`, fourni avec Git pour Windows).
 
 Les fichiers dont le contenu ne correspond pas au matériel annoncé sont remplacés via `FIXES` dans le script (à retirer une fois le fichier corrigé).
 

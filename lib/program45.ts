@@ -1,10 +1,12 @@
-// Programme 45 min du préparateur : 7 séances par semaine, calées sur le jour de match
+// Programmes 30 et 45 min du préparateur : 7 séances par semaine, calées sur le jour de match
 // (J+1, J+2, J-4, J-3, J-2, J-1, Jour J), une version par poste et par combinaison de matériel.
 //
-// Les données (program45.json) sont générées depuis les fichiers Pages du préparateur
-// par scripts/import-seances-45.mjs : ne pas les modifier à la main.
+// Les données sont générées depuis les fichiers du préparateur, ne pas les modifier à la main :
+// program45.json par scripts/import-seances-45.cjs (fichiers Pages),
+// program30.json par scripts/import-seances-30.cjs (fichiers PDF).
 
-import raw from './program45.json';
+import raw45 from './program45.json';
+import raw30 from './program30.json';
 import type { PlayerData } from './store';
 
 export interface Work45 {
@@ -36,7 +38,11 @@ export interface Session45 {
 export const DAY_CODES = ['J+1', 'J+2', 'J-4', 'J-3', 'J-2', 'J-1', 'J'] as const;
 export type DayCode = (typeof DAY_CODES)[number];
 
-const DATA = raw as { sessions: Session45[]; index: Record<string, Record<string, number[]>> };
+type ProgramData = { sessions: Session45[]; index: Record<string, Record<string, number[]>> };
+/** Durées couvertes par un programme du préparateur. */
+export const COACH_DURATIONS = [30, 45] as const;
+export type CoachDuration = (typeof COACH_DURATIONS)[number];
+const DATA: Record<CoachDuration, ProgramData> = { 30: raw30 as ProgramData, 45: raw45 as ProgramData };
 
 /** Les 8 postes de l'inscription rattachés aux 6 postes du préparateur. */
 const POSTE: Record<string, string> = {
@@ -53,11 +59,12 @@ const POSTE: Record<string, string> = {
 /**
  * Versions que le préparateur n'a pas (encore) fournies : on prend celle du poste le plus proche.
  * Milieux défensif et offensif : même séance (contraintes proches, décision du porteur du projet).
- * Milieu sans matériel → version défenseur pour les deux, à retirer quand le fichier
- * « Milieu / Sans matériel » est ajouté.
+ * 45 min, milieu sans matériel → version défenseur pour les deux, à retirer quand le fichier
+ * « Milieu / Sans matériel » est ajouté (il existe déjà en 30 min).
  */
-const MISSING: Record<string, Record<string, string>> = {
-  'milieu/none': { 'Milieu défensif': 'defenseur', 'Milieu offensif': 'defenseur' },
+const MISSING: Record<CoachDuration, Record<string, Record<string, string>>> = {
+  30: {},
+  45: { 'milieu/none': { 'Milieu défensif': 'defenseur', 'Milieu offensif': 'defenseur' } },
 };
 
 /**
@@ -72,19 +79,27 @@ export function comboFor(data: PlayerData): string {
   return [owned.has('velo') && 'velo', load, owned.has('rouleau') && 'rouleau'].filter(Boolean).join('+');
 }
 
+/** Durée du programme du préparateur suivi par le joueur, ou null (15 min : programme standard). */
+export function coachDuration(data: PlayerData): CoachDuration | null {
+  const d = data.availability?.duration;
+  return (COACH_DURATIONS as readonly number[]).includes(d ?? 0) ? (d as CoachDuration) : null;
+}
+
 /**
- * Les 7 séances de la semaine dans l'ordre J+1 → Jour J, ou null si le programme 45 min
- * ne s'applique pas : durée autre que 45 min, poste inconnu, ou version absente des fichiers.
+ * Les 7 séances de la semaine dans l'ordre J+1 → Jour J, ou null si aucun programme du préparateur
+ * ne s'applique : durée sans programme (15 min), poste inconnu, ou version absente des fichiers.
  */
-export function program45(data: PlayerData): Session45[] | null {
-  if (data.availability?.duration !== 45) return null;
+export function coachProgram(data: PlayerData): Session45[] | null {
+  const duration = coachDuration(data);
+  if (!duration) return null;
+  const source = DATA[duration];
   const position = data.profile?.position ?? '';
   const poste = POSTE[position];
   const combo = comboFor(data);
   // Version absente des fichiers du préparateur (ex. milieu sans matériel) : celle d'un poste proche.
-  const fallback = MISSING[`${poste}/${combo}`]?.[position];
-  const ids = poste ? (DATA.index[poste]?.[combo] ?? (fallback ? DATA.index[fallback]?.[combo] : undefined)) : undefined;
-  return ids ? ids.map((i) => DATA.sessions[i]) : null;
+  const fallback = MISSING[duration][`${poste}/${combo}`]?.[position];
+  const ids = poste ? (source.index[poste]?.[combo] ?? (fallback ? source.index[fallback]?.[combo] : undefined)) : undefined;
+  return ids ? ids.map((i) => source.sessions[i]) : null;
 }
 
 /** Libellé du jour par rapport au match, pour l'affichage. */

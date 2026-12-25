@@ -17,14 +17,16 @@ export const POSITIONS = [
   'Avant-centre',
 ] as const;
 
-/** 15 et 30 min : pas encore disponibles (« Bientôt »), seul le programme 45 min est ouvert. */
+/** 15 min : pas encore disponible (« Bientôt ») ; 30 et 45 min suivent les programmes du préparateur. */
 export const DURATIONS = [
   { id: 15, label: '15 min', soon: true },
-  { id: 30, label: '30 min', soon: true },
+  { id: 30, label: '30 min' },
   { id: 45, label: '45 min et plus' },
 ] as const;
-/** Durée réellement proposée aujourd'hui. */
+/** Durée proposée par défaut, et à la place d'une durée pas encore disponible. */
 export const AVAILABLE_DURATION = 45;
+/** La durée a-t-elle déjà ses séances ? (15 min : pas encore) */
+export const isDurationAvailable = (d: number | undefined) => d === 30 || d === 45;
 export type Duration = 15 | 30 | 45;
 
 export const EQUIPMENT = [

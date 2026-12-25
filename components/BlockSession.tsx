@@ -1,6 +1,6 @@
 'use client';
 
-// Lecteur des séances du programme 45 min, sur le modèle d'un lecteur de stories / de musique :
+// Lecteur des séances des programmes 30 et 45 min, sur le modèle d'un lecteur de stories / de musique :
 // - en haut, une barre segmentée (un segment par exercice) ;
 // - au centre, l'athlète en grand et le nom de l'exercice ;
 // - en bas, toujours visibles : minuteur, Précédent, Mi-temps (pause), Suivant.

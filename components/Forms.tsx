@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { ChipGroup, Field, Icon, tagIcon } from './ui';
 import { usePlayer } from './PlayerProvider';
 import { weekPlan } from '@/lib/program';
-import { program45 } from '@/lib/program45';
+import { coachProgram } from '@/lib/program45';
 import {
   AVAILABLE_DURATION,
+  isDurationAvailable,
   DAYS,
   DURATIONS,
   EQUIPMENT,
@@ -240,7 +241,7 @@ export function ScheduleForm({ initial, mode, onSubmit }: FormProps<Schedule>) {
             variant="round"
           />
         </Field>
-        {match && training.includes(match) && !program45(data) && (
+        {match && training.includes(match) && !coachProgram(data) && (
           <p className="note">
             <Icon name="ball" size={16} /> Ce jour-là, la séance d'activation d'avant-match remplace la prévention.
           </p>
@@ -256,7 +257,7 @@ export function ScheduleForm({ initial, mode, onSubmit }: FormProps<Schedule>) {
 
 /** Aperçu en direct de la semaine type générée à partir des jours choisis. */
 function WeekPreview({ training, match }: { training: Day[]; match: Day }) {
-  // Les données du joueur (poste, durée, matériel) décident du programme : 45 min ou programme standard.
+  // Les données du joueur (poste, durée, matériel) décident du programme : 30 ou 45 min du préparateur, ou programme standard.
   const { data } = usePlayer();
   const plan = weekPlan({ ...data, schedule: { trainingDays: training, matchDay: match } });
   return (
@@ -288,9 +289,9 @@ function WeekPreview({ training, match }: { training: Day[]; match: Day }) {
 
 // ---------------- Page 3 : disponibilités & matériel ----------------
 export function AvailabilityForm({ initial, mode, onSubmit }: FormProps<Availability>) {
-  // 15 et 30 min ne sont pas encore disponibles : 45 min est choisi d'office, y compris pour ceux qui avaient 15 ou 30.
-  const [duration, setDuration] = useState<Duration | 0>(AVAILABLE_DURATION);
-  const hadSoon = initial?.duration && initial.duration !== AVAILABLE_DURATION ? initial.duration : null;
+  // 15 min n'est pas encore disponible : 45 min est choisi d'office, y compris pour ceux qui avaient 15.
+  const [duration, setDuration] = useState<Duration | 0>(isDurationAvailable(initial?.duration) ? initial!.duration : AVAILABLE_DURATION);
+  const hadSoon = initial?.duration && !isDurationAvailable(initial.duration) ? initial.duration : null;
   const [equipment, setEquipment] = useState<EquipmentId[]>(initial?.equipment ?? []);
   const [none, setNone] = useState<boolean>(initial?.noEquipment ?? false);
   const [errors, setErrors] = useState<{ duration?: string; equipment?: string }>({});
@@ -315,7 +316,7 @@ export function AvailabilityForm({ initial, mode, onSubmit }: FormProps<Availabi
           label="Temps par séance"
           error={errors.duration}
           htmlFor="duration"
-          hint={hadSoon ? `Les séances de ${hadSoon} min arrivent bientôt : enregistre pour passer à 45 min en attendant.` : 'Les séances de 15 et 30 min arrivent bientôt.'}
+          hint={hadSoon ? `Les séances de ${hadSoon} min arrivent bientôt : enregistre pour passer à 45 min en attendant.` : 'Les séances de 15 min arrivent bientôt.'}
         >
           <ChipGroup
             name="Temps par séance"

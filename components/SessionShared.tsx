@@ -1,6 +1,6 @@
 'use client';
 
-// Éléments communs aux deux lecteurs de séance (tours classiques et blocs du programme 45 min).
+// Éléments communs aux deux lecteurs de séance (tours classiques et blocs des programmes 30 et 45 min).
 
 import { useEffect, useState } from 'react';
 import { Icon } from './ui';
