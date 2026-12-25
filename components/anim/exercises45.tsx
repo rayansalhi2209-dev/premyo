@@ -167,7 +167,7 @@ const bound = (x: number, side: 'L' | 'R' | 'air', t: number): Pose => {
 };
 const lateralBound: ExerciseAnimDef = {
   period: 3.2,
-  targets: ['glutes', 'quads'],
+  targets: ['quads', 'glutes', 'adductors'],
   still: 0.3,
   ground: true,
   frames: loop(
@@ -199,7 +199,7 @@ const tap = (near: 'f' | 'b' | null, far: 'f' | 'b' | null): Pose =>
   });
 const toeTaps: ExerciseAnimDef = {
   period: 1.6,
-  targets: ['calves:near', 'quads:near'],
+  targets: ['quads:near'],
   still: 0.125,
   ground: true,
   back: () => (
@@ -298,7 +298,7 @@ const hopStick: ExerciseAnimDef = {
 const BOX_TOP = 262;
 const dropLanding: ExerciseAnimDef = {
   period: 3.2,
-  targets: jumpTargets,
+  targets: ['quads'],
   still: 0.45,
   ground: true,
   extent: [70, 60, 290, 330],
@@ -469,7 +469,7 @@ const reach = (dir: 'f' | 'b' | null): Pose =>
   });
 const balanceReach: ExerciseAnimDef = {
   period: 4,
-  targets: ['glutes', 'quads:near', 'calves:near'],
+  targets: ['glutes', 'quads:near'],
   still: 0.25,
   ground: true,
   frames: loop([{ pose: reach(null) }, { pose: reach('f') }, { pose: reach(null) }, { pose: reach('b') }, { pose: reach(null) }], [0, 0.25, 0.5, 0.75, 1]),
@@ -498,7 +498,7 @@ const cossackPose = (side: 'L' | 'R' | null): Pose => {
 };
 const cossack: ExerciseAnimDef = {
   period: 5,
-  targets: ['adductors', 'quads', 'glutes'],
+  targets: ['quads', 'adductors'],
   still: 0.25,
   ground: true,
   frames: loop(

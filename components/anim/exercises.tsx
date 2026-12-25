@@ -675,7 +675,7 @@ const lungeFrames = (hips: boolean) =>
   );
 const fentesHalteres: ExerciseAnimDef = {
   period: 4,
-  targets: ['quads:near', 'glutes', 'hams:near'],
+  targets: ['quads:near', 'glutes'],
   still: 0.47,
   ground: true,
   back: (sk) => dumbbell([sk.arms[1].end[0], sk.arms[1].end[1] + 3]),
